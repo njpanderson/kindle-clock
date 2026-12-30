@@ -135,23 +135,51 @@
                         role="tabpanel"
                         aria-labelledby="screen-debug-tab-palette"
                     >
-                        <p class="mb-3">Computed CSS color variables for the active theme.</p>
+                        <p class="mb-3">CSS color variables in light and dark themes.</p>
 
-                        <dl class="space-y-2">
+                        <dl>
+                            <div class="mb-1 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] text-sm font-medium">
+                                <dt>Variable</dt>
+                                <dd class="text-center">Light</dd>
+                                <dd class="text-center">Dark</dd>
+                            </div>
                             <template x-for="item in screenDebugColors" :key="item.variable">
-                                <div class="flex items-center border-b border-foreground/20 pb-2">
-                                    <span
-                                        class="mr-3 size-10 shrink-0 border border-foreground/30"
-                                        :style="`background-color: var(${item.variable})`"
-                                        aria-hidden="true"
-                                    ></span>
-                                    <div class="min-w-0">
-                                        <dt class="break-words font-medium" x-text="item.variable"></dt>
-                                        <dd class="text-sm text-foreground/70" x-text="item.value"></dd>
-                                    </div>
+                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] items-center border-b border-foreground/20 py-1">
+                                    <dt class="break-words pr-1 text-sm font-medium" x-text="item.variable"></dt>
+                                    <dd class="flex min-w-0 items-center justify-center">
+                                        <span
+                                            class="mr-1 size-7 shrink-0 border border-foreground/30"
+                                            :style="`background-color: ${item.light}`"
+                                            aria-hidden="true"
+                                        ></span>
+                                        <span class="truncate text-xs" x-text="item.light"></span>
+                                    </dd>
+                                    <dd class="flex min-w-0 items-center justify-center">
+                                        <span
+                                            class="mr-1 size-7 shrink-0 border border-foreground/30"
+                                            :style="`background-color: ${item.dark}`"
+                                            aria-hidden="true"
+                                        ></span>
+                                        <span class="truncate text-xs" x-text="item.dark"></span>
+                                    </dd>
                                 </div>
                             </template>
                         </dl>
+
+                        <h3 class="mb-2 mt-4 font-medium">16-level grayscale test</h3>
+                        <div class="grid grid-cols-8">
+                            <template x-for="item in screenDebugGrayLevels" :key="item.level">
+                                <div class="p-1 text-center" :title="`${item.level}: ${item.hex}`">
+                                    <div
+                                        class="h-6 border border-foreground/30"
+                                        :style="`background-color: ${item.color}`"
+                                        aria-hidden="true"
+                                    ></div>
+                                    <span class="block text-xs" x-text="item.level"></span>
+                                    <span class="block text-[10px] text-foreground/70" x-text="item.hex"></span>
+                                </div>
+                            </template>
+                        </div>
                     </div>
 
                     <div

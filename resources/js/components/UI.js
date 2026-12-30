@@ -27,6 +27,16 @@ export default (lat, lng) => ({
         '--color-background-primary',
         '--color-background-300'
     ],
+    screenDebugGrayLevels: Array.from({ length: 16 }, (_, level) => {
+        const channel = level * 17;
+        const hex = channel.toString(16).padStart(2, '0');
+
+        return {
+            level,
+            color: `rgb(${channel}, ${channel}, ${channel})`,
+            hex: `#${hex}${hex}${hex}`
+        };
+    }),
     widgetPickerOpen: false,
     connectivity: {
         checking: false,
@@ -372,6 +382,7 @@ export default (lat, lng) => ({
 
     showScreenDebug() {
         this.updateScreenDebugData();
+        this.updateScreenDebugColors();
         this.screenDebugOpen = true;
     },
 
@@ -380,6 +391,10 @@ export default (lat, lng) => ({
 
         if (tab === 'connectivity' && !this.connectivity.checkedAt) {
             this.checkConnectivity();
+        }
+
+        if (tab === 'palette') {
+            this.updateScreenDebugColors();
         }
     },
 
@@ -482,14 +497,8 @@ export default (lat, lng) => ({
         const devicePixelRatio = parentWindow.devicePixelRatio;
         const visualViewport = parentWindow.visualViewport;
         const orientation = screen.orientation;
-        const styles = window.getComputedStyle(this.$root);
         const appViewport = `${window.innerWidth} × ${window.innerHeight}`;
         const parentViewport = `${parentWindow.innerWidth} × ${parentWindow.innerHeight}`;
-
-        this.screenDebugColors = this.screenDebugColorVariables.map((variable) => ({
-            variable,
-            value: styles.getPropertyValue(variable).trim()
-        }));
 
         this.screenDebugData = [
             { label: 'App viewport', value: `${appViewport} CSS px` },
@@ -521,6 +530,26 @@ export default (lat, lng) => ({
                     : 'No'
             }
         ];
+    },
+
+    updateScreenDebugColors() {
+        const lightStyles = window.getComputedStyle(window.document.documentElement);
+        const darkPreview = window.document.createElement('div');
+        darkPreview.className = 'dark';
+        darkPreview.style.display = 'none';
+        this.$root.appendChild(darkPreview);
+
+        try {
+            const darkStyles = window.getComputedStyle(darkPreview);
+
+            this.screenDebugColors = this.screenDebugColorVariables.map((variable) => ({
+                variable: variable.replace('--color-', ''),
+                light: lightStyles.getPropertyValue(variable).trim(),
+                dark: darkStyles.getPropertyValue(variable).trim()
+            }));
+        } finally {
+            this.$root.removeChild(darkPreview);
+        }
     },
 
     setDarkMode(dark) {
