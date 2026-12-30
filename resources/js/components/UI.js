@@ -15,6 +15,8 @@ export default (lat, lng) => ({
     now: null,
 
     debug: debug.on,
+    screenDebugOpen: false,
+    screenDebugData: [],
 
     /**
      * Get the Time And Place
@@ -39,6 +41,20 @@ export default (lat, lng) => ({
         debug.log('UI init');
 
         this.store = Alpine.store('state');
+
+        const parentDocument = window.parent.document;
+
+        parentDocument.addEventListener('fullscreenchange', () => {
+            this.updateScreenDebugData();
+
+            if (parentDocument.fullscreenElement) {
+                this.showScreenDebug();
+            }
+        });
+
+        if (parentDocument.fullscreenElement) {
+            this.showScreenDebug();
+        }
 
         this.initModes();
 
@@ -333,6 +349,75 @@ export default (lat, lng) => ({
 
     closeToolbar() {
         this.store.toolbar.open = false;
+    },
+
+    showScreenDebug() {
+        this.updateScreenDebugData();
+        this.screenDebugOpen = true;
+    },
+
+    closeScreenDebug() {
+        this.screenDebugOpen = false;
+    },
+
+    updateScreenDebugData() {
+        const parentWindow = window.parent;
+        const parentDocument = parentWindow.document;
+        const screen = parentWindow.screen;
+        const devicePixelRatio = parentWindow.devicePixelRatio;
+        const visualViewport = parentWindow.visualViewport;
+        const orientation = screen.orientation;
+        const appViewport = `${window.innerWidth} × ${window.innerHeight}`;
+        const parentViewport = `${parentWindow.innerWidth} × ${parentWindow.innerHeight}`;
+
+        this.screenDebugData = [
+            { label: 'App viewport', value: `${appViewport} CSS px` },
+            {
+                label: 'App layout viewport',
+                value: `${document.documentElement.clientWidth} × ${document.documentElement.clientHeight} CSS px`
+            },
+            { label: 'Host viewport', value: `${parentViewport} CSS px` },
+            {
+                label: 'Host layout viewport',
+                value: `${parentDocument.documentElement.clientWidth} × ${parentDocument.documentElement.clientHeight} CSS px`
+            },
+            {
+                label: 'Host outer window',
+                value: `${parentWindow.outerWidth} × ${parentWindow.outerHeight} CSS px`
+            },
+            { label: 'Screen resolution', value: `${screen.width} × ${screen.height} CSS px` },
+            {
+                label: 'Available screen area',
+                value: `${screen.availWidth} × ${screen.availHeight} CSS px at (${screen.availLeft}, ${screen.availTop})`
+            },
+            {
+                label: 'Estimated screen pixels',
+                value: `${Math.round(screen.width * devicePixelRatio)} × ${Math.round(screen.height * devicePixelRatio)} device px`
+            },
+            {
+                label: 'Estimated app viewport pixels',
+                value: `${Math.round(window.innerWidth * devicePixelRatio)} × ${Math.round(window.innerHeight * devicePixelRatio)} device px`
+            },
+            { label: 'Device pixel ratio', value: String(devicePixelRatio) },
+            {
+                label: 'Host visual viewport',
+                value: visualViewport
+                    ? `${Math.round(visualViewport.width)} × ${Math.round(visualViewport.height)} CSS px at scale ${visualViewport.scale}`
+                    : 'Unavailable'
+            },
+            { label: 'Color depth', value: `${screen.colorDepth} bits` },
+            { label: 'Pixel depth', value: `${screen.pixelDepth} bits` },
+            {
+                label: 'Screen orientation',
+                value: orientation ? `${orientation.type} (${orientation.angle}°)` : 'Unavailable'
+            },
+            {
+                label: 'Fullscreen',
+                value: parentDocument.fullscreenElement
+                    ? `Yes (${parentDocument.fullscreenElement.tagName.toLowerCase()})`
+                    : 'No'
+            }
+        ];
     },
 
     setDarkMode(dark) {

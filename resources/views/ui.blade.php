@@ -83,6 +83,37 @@
             {{-- Toolbar --}}
             <x-toolbar/>
 
+            <div
+                x-show="screenDebugOpen"
+                x-transition.opacity
+                class="absolute inset-0 z-[60] flex items-center justify-center bg-black/60 p-4"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="screen-debug-title"
+            >
+                <section class="max-h-full w-full max-w-xl overflow-auto rounded-lg border border-foreground bg-background p-4 shadow-xl">
+                    <header class="mb-4 flex items-center justify-between">
+                        <h2 id="screen-debug-title" class="text-2xl font-medium">Screen debug</h2>
+                        <x-button @click="closeScreenDebug" aria-label="Close screen debug">
+                            Close
+                        </x-button>
+                    </header>
+
+                    <p class="mb-3">
+                        Dimensions are in CSS pixels unless otherwise noted. Device-pixel sizes are estimates.
+                    </p>
+
+                    <dl class="space-y-2">
+                        <template x-for="item in screenDebugData" :key="item.label">
+                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-3 border-b border-foreground/20 pb-2">
+                                <dt class="font-medium" x-text="item.label"></dt>
+                                <dd class="break-words text-right" x-text="item.value"></dd>
+                            </div>
+                        </template>
+                    </dl>
+                </section>
+            </div>
+
             {{-- refresh layer, nothing to see here --}}
             <div
                 class="absolute bg-foreground left-0 top-0 bottom-0 right-0 z-50"

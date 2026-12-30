@@ -9,6 +9,10 @@
         Init Kindle
     </x-button>
 
+    <x-button class="mb-2" @click="showScreenDebug">
+        Show debug
+    </x-button>
+
     <x-button @click="toggleDarkMode">
         <x-heroicon-o-sun class="size-6"/>
         <x-heroicon-o-moon class="size-6 mr-2"/>
