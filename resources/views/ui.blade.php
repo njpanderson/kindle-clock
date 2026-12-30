@@ -107,8 +107,8 @@
                             aria-controls="screen-debug-panel-screen"
                             :aria-selected="screenDebugTab === 'screen'"
                             :class="{
-                                'border-b-2 border-foreground font-medium': screenDebugTab === 'screen',
-                                'opacity-60': screenDebugTab !== 'screen'
+                                'border-b-2 border-foreground bg-foreground text-background font-medium': screenDebugTab === 'screen',
+                                'border-b-2 border-transparent bg-background text-foreground': screenDebugTab !== 'screen'
                             }"
                             class="px-4 py-2"
                             @click="selectScreenDebugTab('screen')"
@@ -122,8 +122,8 @@
                             aria-controls="screen-debug-panel-connectivity"
                             :aria-selected="screenDebugTab === 'connectivity'"
                             :class="{
-                                'border-b-2 border-foreground font-medium': screenDebugTab === 'connectivity',
-                                'opacity-60': screenDebugTab !== 'connectivity'
+                                'border-b-2 border-foreground bg-foreground text-background font-medium': screenDebugTab === 'connectivity',
+                                'border-b-2 border-transparent bg-background text-foreground': screenDebugTab !== 'connectivity'
                             }"
                             class="px-4 py-2"
                             @click="selectScreenDebugTab('connectivity')"
