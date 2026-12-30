@@ -10,7 +10,7 @@ return [
          *  - sun: Automatically switch based on sunrise/set
          *  - lux: Automatically switch when the light level reaches a threshold
          */
-        'mode' => 'lux',
+        'mode' => 'manual',
         'lux' => [
             // Lux levels under this amount will switch the display to dark mode
             'level' => 20
