@@ -1,0 +1,44 @@
+.calendar-border {
+    border-color: var(--theme-border);
+}
+
+.calendar-hour-divider {
+    border-color: var(--theme-subtle-border);
+}
+
+.calendar-header {
+    background-color: var(--theme-surface);
+}
+
+.calendar-current {
+    background-color: var(--theme-current-background);
+}
+
+.calendar-selected {
+    outline: 2px solid var(--theme-foreground);
+    outline-offset: -2px;
+}
+
+.calendar-events-fade {
+    background: linear-gradient(to bottom, transparent, var(--theme-background));
+}
+
+.calendar-weekend {
+    background-color: var(--theme-weekend-background);
+}
+
+.calendar-week-row {
+    position: relative;
+}
+
+.calendar-week-row::before {
+    position: absolute;
+    top: -1px;
+    right: 0;
+    left: 71.4286%;
+    z-index: 1;
+    height: 1px;
+    background-color: var(--color-eink-gray-100);
+    content: '';
+    pointer-events: none;
+}

@@ -1,5 +1,5 @@
 <nav
-    class="absolute flex flex-col right-0 bottom-0 items-end justify-end h-full z-20 overflow-hidden border-l border-foreground p-2 bg-background-300"
+    class="absolute flex flex-col right-0 bottom-0 items-end justify-end h-full z-20 overflow-hidden border-l border-panel-border p-2 bg-background-subtle"
     :class="{
         'translate-x-full': !store.toolbar.open,
         'translate-x-0': store.toolbar.open
@@ -47,7 +47,7 @@
                 step="1"
                 min="{{ config('kindle.brightness.min') }}"
                 max="{{ config('kindle.brightness.max') }}"
-                class="basis-full bg-foreground rounded-lg appearance-none cursor-pointer h-2 dark:bg-gray-200"
+                class="basis-full bg-foreground rounded-lg appearance-none cursor-pointer h-2"
                 x-model="store.ui.fields.brightness"
                 @change.throttle.1000ms="brightness(parseInt(store.ui.fields.brightness, 10), true)"
             >

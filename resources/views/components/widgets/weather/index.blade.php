@@ -14,8 +14,8 @@
                 ></span>
 
                 <span class="w-full flex flex-wrap justify-center items-center mt-1 text-2xl">
-                    <span class="flex items-center bg-split rounded-full ring-2 ring-foreground">
-                        <span x-text="`${Math.round(day.temperature_2m_min)}°`" class="px-[10px] min-w-[70px] text-center"></span>
+                    <span class="weather-temperature-split flex items-center rounded-full ring-2 ring-foreground">
+                        <span x-text="`${Math.round(day.temperature_2m_min)}°`" class="px-[10px] min-w-[70px] text-center text-foreground"></span>
                         <span x-text="`${Math.round(day.temperature_2m_max)}°`" class="pr-[10px] min-w-[60px] text-center text-background"></span>
                     </span>
 

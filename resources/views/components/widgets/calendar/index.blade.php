@@ -42,15 +42,15 @@
             @scroll="updateEventListFade"
         >
             <div class="py-2">
-                <p x-show="eventsLoading" class="py-1 text-sm text-foreground/70">Loading events...</p>
+                <p x-show="eventsLoading" class="py-1 text-sm text-foreground-muted">Loading events...</p>
                 <p x-show="!eventsLoading && eventsError" class="py-1 text-sm">Unable to load events.</p>
-                <p x-show="!eventsLoading && !eventsError && dayEvents.length === 0" class="py-1 text-sm text-foreground/70">No events</p>
+                <p x-show="!eventsLoading && !eventsError && dayEvents.length === 0" class="py-1 text-sm text-foreground-muted">No events</p>
 
                 <template x-for="(event, index) in dayEvents" :key="`${event.start}-${event.calendar}-${index}`">
                     <article class="border-b calendar-hour-divider py-1">
-                        <p class="text-xs font-medium text-foreground/70" x-text="formatEventTime(event)"></p>
+                        <p class="text-xs font-medium text-foreground-muted" x-text="formatEventTime(event)"></p>
                         <p class="text-base" x-text="event.summary"></p>
-                        <p class="text-xs text-foreground/70" x-text="event.calendar"></p>
+                        <p class="text-xs text-foreground-muted" x-text="event.calendar"></p>
                     </article>
                 </template>
             </div>
@@ -103,7 +103,7 @@
                             <span
                                 class="flex size-8 items-center justify-center text-xl"
                                 :class="{
-                                    'text-foreground/40': !day.isCurrentMonth,
+                                    'text-foreground-muted': !day.isCurrentMonth,
                                     'font-medium': day.isToday
                                 }"
                                 x-text="day.number"
@@ -112,7 +112,9 @@
                                 <template x-for="(dot, index) in eventDots(day.key)" :key="`${day.key}-${index}`">
                                     <span
                                         class="mx-px block size-1.5 shrink-0 rounded-full"
-                                        :class="dot === 'solid' ? 'bg-foreground' : 'border border-foreground bg-transparent'"
+                                        :class="dot === 'solid'
+                                            ? 'bg-foreground'
+                                            : 'border border-foreground bg-transparent'"
                                     ></span>
                                 </template>
                             </button>

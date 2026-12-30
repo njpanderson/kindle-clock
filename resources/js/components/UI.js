@@ -20,23 +20,13 @@ export default (lat, lng) => ({
     screenDebugData: [],
     screenDebugColors: [],
     screenDebugColorVariables: [
-        '--color-foreground-primary',
-        '--color-foreground-300',
-        '--color-foreground-500',
-        '--color-foreground-700',
-        '--color-background-primary',
-        '--color-background-300'
+        '--color-eink-gray-900',
+        '--color-eink-gray-700',
+        '--color-eink-gray-500',
+        '--color-eink-gray-400',
+        '--color-eink-gray-300',
+        '--color-eink-gray-100'
     ],
-    screenDebugGrayLevels: Array.from({ length: 16 }, (_, level) => {
-        const channel = level * 17;
-        const hex = channel.toString(16).padStart(2, '0');
-
-        return {
-            level,
-            color: `rgb(${channel}, ${channel}, ${channel})`,
-            hex: `#${hex}${hex}${hex}`
-        };
-    }),
     widgetPickerOpen: false,
     connectivity: {
         checking: false,

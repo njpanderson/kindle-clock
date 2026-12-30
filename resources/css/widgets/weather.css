@@ -1,0 +1,7 @@
+.weather-temperature-split {
+    background-image: linear-gradient(
+        -75deg,
+        var(--theme-foreground) 50%,
+        var(--theme-background) 50%
+    );
+}

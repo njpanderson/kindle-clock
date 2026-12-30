@@ -16,7 +16,13 @@
             }
         </script>
 
-        @vite(['resources/css/app.css'])
+        @vite([
+            'resources/css/app.css',
+            'resources/css/components/system-bar.css',
+            'resources/css/components/toolbar.css',
+            'resources/css/widgets/calendar.css',
+            'resources/css/widgets/weather.css',
+        ])
     </head>
 
     <body
@@ -42,7 +48,7 @@
                 x-transition.opacity
                 @click.self="closeScreenDebug"
                 @keyup.escape.window="closeScreenDebug"
-                class="absolute inset-0 z-[60] flex items-center justify-center bg-black/60 p-4"
+                class="absolute inset-0 z-[60] flex items-center justify-center bg-foreground/60 p-4"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="screen-debug-title"
@@ -50,7 +56,7 @@
                 <div class="relative max-h-full w-full max-w-xl">
                     <button
                         type="button"
-                        class="absolute -right-3 -top-3 z-10 flex size-9 items-center justify-center rounded-full border border-foreground bg-background text-foreground shadow-lg"
+                        class="absolute -right-3 -top-3 z-10 flex size-9 items-center justify-center rounded-full border border-foreground bg-background text-foreground"
                         aria-label="Close debug"
                         title="Close"
                         @click="closeScreenDebug"
@@ -58,8 +64,8 @@
                         <x-heroicon-o-x-mark class="size-5"/>
                     </button>
 
-                    <section class="max-h-[calc(100vh-2rem)] overflow-auto rounded-xl border border-foreground bg-background p-5 text-foreground shadow-xl">
-                        <div class="mb-4 flex border-b border-foreground/30" role="tablist" aria-label="Debug information">
+                    <section class="max-h-[calc(100vh-2rem)] overflow-auto rounded-xl border border-foreground bg-background p-5 text-foreground">
+                        <div class="mb-4 flex border-b border-panel-divider" role="tablist" aria-label="Debug information">
                             <button
                                 type="button"
                                 role="tab"
@@ -119,7 +125,7 @@
 
                             <dl class="space-y-2">
                                 <template x-for="item in screenDebugData" :key="item.label">
-                                    <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
+                                    <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-panel-divider pb-2">
                                         <dt class="pr-3 font-medium" x-text="item.label"></dt>
                                         <dd class="break-words text-right" x-text="item.value"></dd>
                                     </div>
@@ -133,54 +139,37 @@
                             role="tabpanel"
                             aria-labelledby="screen-debug-tab-palette"
                         >
-                            <p class="mb-3">CSS color variables in light and dark themes.</p>
+                            <p class="mb-3">E Ink gray palette tokens shown against light and dark theme backgrounds.</p>
 
                             <dl>
                                 <div class="mb-1 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] text-sm font-medium">
-                                    <dt>Variable</dt>
-                                    <dd class="text-center">Light</dd>
-                                    <dd class="text-center">Dark</dd>
+                                    <dt>Token</dt>
+                                    <dd class="text-center">Light theme</dd>
+                                    <dd class="text-center">Dark theme</dd>
                                 </div>
                                 <template x-for="item in screenDebugColors" :key="item.variable">
-                                    <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] items-center border-b border-foreground/20 py-1">
+                                    <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] items-center border-b border-panel-divider py-1">
                                         <dt class="break-words pr-1 text-sm font-medium" x-text="item.variable"></dt>
-                                        <dd class="flex min-w-0 items-center justify-center">
+                                        <dd class="flex min-w-0 items-center justify-center bg-eink-gray-100 text-eink-gray-900">
                                             <span
-                                                class="mr-1 size-7 shrink-0 border border-foreground/30"
+                                                class="mr-1 size-7 shrink-0 border border-eink-gray-500"
                                                 :style="`background-color: ${item.light}`"
                                                 aria-hidden="true"
                                             ></span>
-                                            <span class="truncate text-xs" x-text="item.light"></span>
+                                            <span class="truncate px-1 text-xs" x-text="item.light"></span>
                                         </dd>
-                                        <dd class="flex min-w-0 items-center justify-center">
+                                        <dd class="flex min-w-0 items-center justify-center bg-eink-gray-900 text-eink-gray-100">
                                             <span
-                                                class="mr-1 size-7 shrink-0 border border-foreground/30"
+                                                class="mr-1 size-7 shrink-0 border border-eink-gray-500"
                                                 :style="`background-color: ${item.dark}`"
                                                 aria-hidden="true"
                                             ></span>
-                                            <span class="truncate text-xs" x-text="item.dark"></span>
+                                            <span class="truncate px-1 text-xs" x-text="item.dark"></span>
                                         </dd>
                                     </div>
                                 </template>
                             </dl>
 
-                            <div class="mt-4 p-2" style="background-color: rgb(128, 128, 128)">
-                                <h3 class="mb-1 font-medium">16-level grayscale test</h3>
-                                <p class="mb-2 text-xs">Fixed RGB swatches on a neutral gray backing.</p>
-                                <div class="grid grid-cols-8">
-                                    <template x-for="item in screenDebugGrayLevels" :key="item.level">
-                                        <div class="p-1 text-center" :title="`${item.level}: ${item.hex}`">
-                                            <div
-                                                class="h-6"
-                                                :style="`background-color: ${item.color}`"
-                                                aria-hidden="true"
-                                            ></div>
-                                            <span class="block text-xs" x-text="item.level"></span>
-                                            <span class="block text-[10px] text-foreground/70" x-text="item.hex"></span>
-                                        </div>
-                                    </template>
-                                </div>
-                            </div>
                         </div>
 
                         <div
@@ -194,35 +183,35 @@
                             </p>
 
                             <dl class="space-y-2">
-                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
+                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-panel-divider pb-2">
                                     <dt class="pr-3 font-medium">Backend origin</dt>
                                     <dd class="break-words text-right" x-text="connectivity.backendOrigin"></dd>
                                 </div>
-                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
+                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-panel-divider pb-2">
                                     <dt class="pr-3 font-medium">Browser network</dt>
                                     <dd class="text-right" x-text="connectivity.browserOnline === null ? 'Not checked' : (connectivity.browserOnline ? 'Online' : 'Offline')"></dd>
                                 </div>
-                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
+                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-panel-divider pb-2">
                                     <dt class="pr-3 font-medium">Backend API</dt>
                                     <dd class="text-right" x-text="connectivity.backendStatus"></dd>
                                 </div>
-                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
+                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-panel-divider pb-2">
                                     <dt class="pr-3 font-medium">Kindle connection</dt>
                                     <dd class="text-right" x-text="connectivity.kindleStatus"></dd>
                                 </div>
-                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
+                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-panel-divider pb-2">
                                     <dt class="pr-3 font-medium">Kindle address</dt>
                                     <dd class="text-right" x-text="connectivity.kindleIp"></dd>
                                 </div>
-                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
+                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-panel-divider pb-2">
                                     <dt class="pr-3 font-medium">Front light</dt>
                                     <dd class="break-words text-right" x-text="formatConnectivityCheck(connectivity.frontLight)"></dd>
                                 </div>
-                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
+                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-panel-divider pb-2">
                                     <dt class="pr-3 font-medium">Ambient light</dt>
                                     <dd class="break-words text-right" x-text="formatConnectivityCheck(connectivity.ambientLight)"></dd>
                                 </div>
-                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
+                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-panel-divider pb-2">
                                     <dt class="pr-3 font-medium">Last checked</dt>
                                     <dd class="text-right" x-text="connectivity.checkedAt || 'Not checked'"></dd>
                                 </div>

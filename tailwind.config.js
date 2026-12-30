@@ -20,20 +20,26 @@ export default {
             sans: ['Rubik', ...defaultTheme.fontFamily.sans],
         },
         extend: {
-            backgroundImage: {
-                'fore-back': 'linear-gradient(to right, var(--color-foreground-primary) var(--fore-width), var(--color-background-primary) var(--fore-width))',
-                'split': 'linear-gradient(-75deg, var(--color-foreground-primary) 50%, var(--color-background-primary) 50%)'
-            },
             colors: {
+                'eink-gray': {
+                    '100': 'var(--color-eink-gray-100)',
+                    '300': 'var(--color-eink-gray-300)',
+                    '400': 'var(--color-eink-gray-400)',
+                    '500': 'var(--color-eink-gray-500)',
+                    '700': 'var(--color-eink-gray-700)',
+                    '900': 'var(--color-eink-gray-900)',
+                },
                 foreground: {
-                    DEFAULT: "var(--color-foreground-primary)",
-                    '300': "var(--color-foreground-300)",
-                    '500': "var(--color-foreground-500)",
-                    '700': "var(--color-foreground-700)"
+                    DEFAULT: 'var(--theme-foreground)',
+                    muted: 'var(--theme-muted-foreground)',
                 },
                 background: {
-                    DEFAULT: "var(--color-background-primary)",
-                    '300': "var(--color-background-300)",
+                    DEFAULT: 'var(--theme-background)',
+                    subtle: 'var(--theme-surface)',
+                },
+                panel: {
+                    border: 'var(--theme-border)',
+                    divider: 'var(--theme-subtle-border)',
                 },
             },
         },

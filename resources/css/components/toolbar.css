@@ -1,0 +1,10 @@
+input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 26px;
+    height: 36px;
+    border: 1px solid var(--theme-foreground);
+    border-radius: 3px;
+    background: var(--theme-background);
+    box-shadow: 1px 1px 1px var(--theme-foreground), 0 0 1px var(--theme-foreground);
+    cursor: pointer;
+}

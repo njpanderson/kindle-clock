@@ -3,98 +3,32 @@
 @tailwind utilities;
 
 :root {
-    --color-foreground-primary: rgb(10, 10, 10);
-    --color-foreground-300: rgb(173, 173, 173);
-    --color-foreground-500: rgb(108, 108, 108);
-    --color-foreground-700: rgb(72, 72, 72);
-    --color-background-primary: white;
-    --color-background-300: rgb(230, 230, 230);
+    --color-eink-gray-100: #ffffff;
+    --color-eink-gray-300: #dddddd;
+    --color-eink-gray-400: #bbbbbb;
+    --color-eink-gray-500: #999999;
+    --color-eink-gray-700: #555555;
+    --color-eink-gray-900: #000000;
+
+    --theme-foreground: var(--color-eink-gray-900);
+    --theme-background: var(--color-eink-gray-100);
+    --theme-muted-foreground: var(--color-eink-gray-500);
+    --theme-border: var(--color-eink-gray-400);
+    --theme-subtle-border: var(--color-eink-gray-300);
+    --theme-surface: var(--color-eink-gray-300);
+    --theme-current-background: var(--color-eink-gray-400);
+    --theme-weekend-background: var(--color-eink-gray-400);
 }
 
 .dark {
-    --color-foreground-primary: rgb(246, 246, 246);
-    --color-foreground-300: rgb(143, 143, 143);
-    --color-foreground-500: rgb(178, 178, 178);
-    --color-foreground-700: rgb(212, 212, 212);
-    --color-background-primary: rgb(6, 6, 6);
-    --color-background-300: rgb(83, 83, 83);
-}
-
-.system-bar-border {
-    border-color: rgba(0, 0, 0, 0.28);
-}
-
-.dark .system-bar-border {
-    border-color: rgba(255, 255, 255, 0.28);
-}
-
-.calendar-border {
-    border-color: rgba(0, 0, 0, 0.28);
-}
-
-.dark .calendar-border {
-    border-color: rgba(255, 255, 255, 0.28);
-}
-
-.calendar-hour-divider {
-    border-color: rgba(0, 0, 0, 0.18);
-}
-
-.dark .calendar-hour-divider {
-    border-color: rgba(255, 255, 255, 0.18);
-}
-
-.calendar-header {
-    background-color: rgb(220, 220, 220);
-}
-
-.dark .calendar-header {
-    background-color: rgb(45, 45, 45);
-}
-
-.calendar-current {
-    background-color: rgb(190, 190, 190);
-}
-
-.dark .calendar-current {
-    background-color: rgb(83, 83, 83);
-}
-
-.calendar-selected {
-    outline: 2px solid var(--color-foreground-primary);
-    outline-offset: -2px;
-}
-
-.calendar-events-fade {
-    background: linear-gradient(to bottom, rgba(255, 255, 255, 0), var(--color-background-primary));
-}
-
-.dark .calendar-events-fade {
-    background: linear-gradient(to bottom, rgba(6, 6, 6, 0), var(--color-background-primary));
-}
-
-.calendar-weekend {
-    background-color: rgba(0, 0, 0, 0.12);
-}
-
-.dark .calendar-weekend {
-    background-color: rgba(255, 255, 255, 0.12);
-}
-
-.calendar-week-row {
-    position: relative;
-}
-
-.calendar-week-row::before {
-    position: absolute;
-    top: -1px;
-    right: 0;
-    left: 71.4286%;
-    z-index: 1;
-    height: 1px;
-    background-color: #fff;
-    content: '';
-    pointer-events: none;
+    --theme-foreground: var(--color-eink-gray-100);
+    --theme-background: var(--color-eink-gray-900);
+    --theme-muted-foreground: var(--color-eink-gray-300);
+    --theme-border: var(--color-eink-gray-500);
+    --theme-subtle-border: var(--color-eink-gray-700);
+    --theme-surface: var(--color-eink-gray-700);
+    --theme-current-background: var(--color-eink-gray-700);
+    --theme-weekend-background: var(--color-eink-gray-700);
 }
 
 .scrollbar-hidden {
@@ -140,16 +74,4 @@
     font-style: normal;
     font-weight: 500;
     src: url('../fonts/rubik-v28-latin-500.woff2') format('woff2');
-}
-
-/* Special styling for WebKit/Blink */
-input[type=range]::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    border: 1px solid #000000;
-    height: 36px;
-    width: 26px;
-    border-radius: 3px;
-    background: #ffffff;
-    cursor: pointer;
-    box-shadow: 1px 1px 1px #000000, 0px 0px 1px #0d0d0d; /* Add cool effects to your sliders! */
 }

@@ -1,0 +1,11 @@
+.system-bar-border {
+    border-color: var(--theme-border);
+}
+
+.system-bar-progress {
+    background-image: linear-gradient(
+        to right,
+        var(--theme-foreground) var(--fore-width),
+        var(--theme-background) var(--fore-width)
+    );
+}

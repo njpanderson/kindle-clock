@@ -8,7 +8,14 @@ export default defineConfig({
             targets: ['chrome >= 64']
         }),
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js'],
+            input: [
+                'resources/css/app.css',
+                'resources/css/components/system-bar.css',
+                'resources/css/components/toolbar.css',
+                'resources/css/widgets/calendar.css',
+                'resources/css/widgets/weather.css',
+                'resources/js/app.js',
+            ],
             refresh: true,
         }),
     ],

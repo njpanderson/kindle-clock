@@ -4,7 +4,7 @@
     </div>
 
     <div
-        class="absolute left-1/2 top-1/2 flex h-7 w-36 -translate-x-1/2 -translate-y-1/2 items-center overflow-hidden rounded-full border border-foreground bg-fore-back"
+        class="system-bar-progress absolute left-1/2 top-1/2 flex h-7 w-36 -translate-x-1/2 -translate-y-1/2 items-center overflow-hidden rounded-full border border-foreground"
         role="progressbar"
         aria-label="Current day progress"
         aria-valuemin="0"
@@ -13,7 +13,7 @@
         :style="`--fore-width: ${dayProgress}%`"
     >
         <span
-            class="relative z-10 w-full px-2 text-center font-medium text-white mix-blend-difference"
+            class="relative z-10 w-full px-2 text-center font-medium text-eink-gray-100 mix-blend-difference"
             x-text="currentDate"
         ></span>
     </div>
