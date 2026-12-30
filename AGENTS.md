@@ -10,11 +10,11 @@ The Laravel backend supplies the UI, weather forecast, and Kindle-control endpoi
 
 ## Development and browser target
 
-The local DDEV project is `kindle-clock` and is available at `https://kindle-clock.ddev.site/`; it uses Docker, PHP 8.3, and MariaDB 10.4. On the LAN, `https://kindle-clock.no36.uk/` resolves through local DNS to the Raspberry Pi at `192.168.1.3`; this URL is not publicly hosted. The Kindle is the browser/device client. Vite's legacy plugin targets Chrome 64+, which includes the Kindle's Chromium 73, but check browser API and CSS compatibility when adding features.
+The local DDEV project is `kindle-clock` and is available at `https://kindle-clock.ddev.site/`; it uses Docker, PHP 8.3, and MariaDB 10.4. Production is a LAN-only deployment on a Raspberry Pi, reached through local DNS; it is not publicly hosted. The Kindle is the browser/device client. Vite's legacy plugin targets Chrome 64+, which includes the Kindle's Chromium 73, but check browser API and CSS compatibility when adding features.
 
 ## Kindle connection
 
-The Kindle has a DHCP reservation at `192.168.1.5`; the Raspberry Pi hosting the app is at `192.168.1.3`. Keep the Kindle address reserved: the backend uses it to reach the device over SSH. The app runs on the Pi, not on the Kindle.
+The Kindle has a reserved LAN address; keep its DHCP reservation consistent with `KINDLE_IP`. To find the configured Kindle address, read only `KINDLE_IP` from the local or deployed `.env` (do not dump or share the full file). To find the Pi's current LAN address, resolve the production hostname in `deploy.php` using the home's local DNS. These lookups may not work off the LAN. The backend uses the Kindle address to reach the device over SSH. The app runs on the Pi, not on the Kindle. Avoid copying private LAN addresses or local-only hostnames into tracked files.
 
 `KINDLE_IP` in the app's `.env` is read by `KindleService`, which invokes `scripts/run_on_kindle.sh` to run commands on the Kindle as `root`. The script expects the private key at `kindle_ssh_keys/kindle_id_rsa`; the public key must be installed on the Kindle. Never commit or expose private keys. The SSH helper currently disables strict host-key checking.
 
@@ -29,6 +29,8 @@ On the current Kindle, the UI reports an app viewport of about **840 × 632 CSS 
 ## Build and deployment
 
 - `npm run dev` starts the frontend dev server; `npm run build` builds production assets.
+- Treat this public GitHub repository and its history as public. Never commit `.env` values, private keys, or other credentials; verify ignored files stay untracked.
+- Git remote `origin` is `git@github.com:njpanderson/kindle-clock.git` (SSH); `deploy.php` pulls from this repository.
 - `composer deploy` runs the Deployer script in `deploy.php`. It builds assets locally, deploys to host `nevis`, uploads assets, installs dependencies, refreshes Laravel caches, runs migrations, and publishes the release.
 - Deployer shares `.env`, `database.sqlite`, `storage`, and `kindle_ssh_keys` across releases. Migrations run as part of deployment.
 
