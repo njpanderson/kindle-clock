@@ -93,24 +93,118 @@
             >
                 <section class="max-h-full w-full max-w-xl overflow-auto rounded-lg border border-foreground bg-background p-4 shadow-xl">
                     <header class="mb-4 flex items-center justify-between">
-                        <h2 id="screen-debug-title" class="text-2xl font-medium">Screen debug</h2>
+                        <h2 id="screen-debug-title" class="text-2xl font-medium">Debug</h2>
                         <x-button @click="closeScreenDebug" aria-label="Close screen debug">
                             Close
                         </x-button>
                     </header>
 
-                    <p class="mb-3">
-                        Dimensions are in CSS pixels unless otherwise noted. Device-pixel sizes are estimates.
-                    </p>
+                    <div class="mb-4 flex border-b border-foreground/30" role="tablist" aria-label="Debug information">
+                        <button
+                            type="button"
+                            role="tab"
+                            id="screen-debug-tab-screen"
+                            aria-controls="screen-debug-panel-screen"
+                            :aria-selected="screenDebugTab === 'screen'"
+                            :class="{
+                                'border-b-2 border-foreground font-medium': screenDebugTab === 'screen',
+                                'opacity-60': screenDebugTab !== 'screen'
+                            }"
+                            class="px-4 py-2"
+                            @click="selectScreenDebugTab('screen')"
+                        >
+                            Screen
+                        </button>
+                        <button
+                            type="button"
+                            role="tab"
+                            id="screen-debug-tab-connectivity"
+                            aria-controls="screen-debug-panel-connectivity"
+                            :aria-selected="screenDebugTab === 'connectivity'"
+                            :class="{
+                                'border-b-2 border-foreground font-medium': screenDebugTab === 'connectivity',
+                                'opacity-60': screenDebugTab !== 'connectivity'
+                            }"
+                            class="px-4 py-2"
+                            @click="selectScreenDebugTab('connectivity')"
+                        >
+                            Connectivity
+                        </button>
+                    </div>
 
-                    <dl class="space-y-2">
-                        <template x-for="item in screenDebugData" :key="item.label">
+                    <div
+                        x-show="screenDebugTab === 'screen'"
+                        id="screen-debug-panel-screen"
+                        role="tabpanel"
+                        aria-labelledby="screen-debug-tab-screen"
+                    >
+                        <p class="mb-3">
+                            Dimensions are in CSS pixels unless noted. Device-pixel size is an estimate.
+                        </p>
+
+                        <dl class="space-y-2">
+                            <template x-for="item in screenDebugData" :key="item.label">
+                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-3 border-b border-foreground/20 pb-2">
+                                    <dt class="font-medium" x-text="item.label"></dt>
+                                    <dd class="break-words text-right" x-text="item.value"></dd>
+                                </div>
+                            </template>
+                        </dl>
+                    </div>
+
+                    <div
+                        x-show="screenDebugTab === 'connectivity'"
+                        id="screen-debug-panel-connectivity"
+                        role="tabpanel"
+                        aria-labelledby="screen-debug-tab-connectivity"
+                    >
+                        <p class="mb-3">
+                            Requests go to the app backend, which checks the Kindle over SSH. These checks only read device status.
+                        </p>
+
+                        <dl class="space-y-2">
                             <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-3 border-b border-foreground/20 pb-2">
-                                <dt class="font-medium" x-text="item.label"></dt>
-                                <dd class="break-words text-right" x-text="item.value"></dd>
+                                <dt class="font-medium">Backend origin</dt>
+                                <dd class="break-words text-right" x-text="connectivity.backendOrigin"></dd>
                             </div>
-                        </template>
-                    </dl>
+                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-3 border-b border-foreground/20 pb-2">
+                                <dt class="font-medium">Browser network</dt>
+                                <dd class="text-right" x-text="connectivity.browserOnline === null ? 'Not checked' : (connectivity.browserOnline ? 'Online' : 'Offline')"></dd>
+                            </div>
+                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-3 border-b border-foreground/20 pb-2">
+                                <dt class="font-medium">Backend API</dt>
+                                <dd class="text-right" x-text="connectivity.backendStatus"></dd>
+                            </div>
+                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-3 border-b border-foreground/20 pb-2">
+                                <dt class="font-medium">Kindle connection</dt>
+                                <dd class="text-right" x-text="connectivity.kindleStatus"></dd>
+                            </div>
+                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-3 border-b border-foreground/20 pb-2">
+                                <dt class="font-medium">Kindle address</dt>
+                                <dd class="text-right" x-text="connectivity.kindleIp"></dd>
+                            </div>
+                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-3 border-b border-foreground/20 pb-2">
+                                <dt class="font-medium">Front light</dt>
+                                <dd class="break-words text-right" x-text="formatConnectivityCheck(connectivity.frontLight)"></dd>
+                            </div>
+                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-3 border-b border-foreground/20 pb-2">
+                                <dt class="font-medium">Ambient light</dt>
+                                <dd class="break-words text-right" x-text="formatConnectivityCheck(connectivity.ambientLight)"></dd>
+                            </div>
+                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-3 border-b border-foreground/20 pb-2">
+                                <dt class="font-medium">Last checked</dt>
+                                <dd class="text-right" x-text="connectivity.checkedAt || 'Not checked'"></dd>
+                            </div>
+                        </dl>
+
+                        <x-button
+                            class="mt-4"
+                            @click="checkConnectivity"
+                            ::disabled="connectivity.checking"
+                        >
+                            <span x-text="connectivity.checking ? 'Checking...' : 'Check again'"></span>
+                        </x-button>
+                    </div>
                 </section>
             </div>
 

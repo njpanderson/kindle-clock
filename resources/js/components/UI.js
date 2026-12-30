@@ -16,7 +16,19 @@ export default (lat, lng) => ({
 
     debug: debug.on,
     screenDebugOpen: false,
+    screenDebugTab: 'screen',
     screenDebugData: [],
+    connectivity: {
+        checking: false,
+        checkedAt: null,
+        browserOnline: null,
+        backendOrigin: window.location.origin,
+        kindleIp: window.config.ip || 'Not configured',
+        backendStatus: 'Not checked',
+        kindleStatus: 'Not checked',
+        frontLight: null,
+        ambientLight: null
+    },
 
     /**
      * Get the Time And Place
@@ -356,8 +368,104 @@ export default (lat, lng) => ({
         this.screenDebugOpen = true;
     },
 
+    selectScreenDebugTab(tab) {
+        this.screenDebugTab = tab;
+
+        if (tab === 'connectivity' && !this.connectivity.checkedAt) {
+            this.checkConnectivity();
+        }
+    },
+
     closeScreenDebug() {
         this.screenDebugOpen = false;
+    },
+
+    async checkConnectivity() {
+        if (this.connectivity.checking) {
+            return;
+        }
+
+        this.connectivity.checking = true;
+        this.connectivity.browserOnline = navigator.onLine;
+
+        try {
+            const [frontLight, ambientLight] = await Promise.all([
+                this.checkKindleEndpoint('/kindle/frontlight'),
+                this.checkKindleEndpoint('/kindle/alslux')
+            ]);
+
+            this.connectivity.frontLight = frontLight;
+            this.connectivity.ambientLight = ambientLight;
+            this.connectivity.checkedAt = new Date().toLocaleTimeString();
+
+            const backendReachable = frontLight.reachable || ambientLight.reachable;
+            const successfulChecks = [frontLight, ambientLight].filter((check) => check.ok).length;
+
+            this.connectivity.backendStatus = backendReachable ? 'Reachable' : 'Unreachable';
+            this.connectivity.kindleStatus = successfulChecks === 2
+                ? 'Connected'
+                : successfulChecks === 1
+                    ? 'Partially responding'
+                    : backendReachable
+                        ? 'Not responding'
+                        : 'Unable to determine';
+        } finally {
+            this.connectivity.checking = false;
+        }
+    },
+
+    async checkKindleEndpoint(path) {
+        const startedAt = Date.now();
+
+        try {
+            const response = await axios.get(path, { timeout: 10000 });
+            const duration = Date.now() - startedAt;
+            const value = response.data;
+
+            if (typeof value === 'number' && Number.isFinite(value)) {
+                return {
+                    ok: true,
+                    reachable: true,
+                    status: response.status,
+                    duration,
+                    value,
+                    error: null
+                };
+            }
+
+            return {
+                ok: false,
+                reachable: true,
+                status: response.status,
+                duration,
+                value: null,
+                error: value && value.error ? value.error : 'Unexpected response'
+            };
+        } catch (error) {
+            const status = error.response ? error.response.status : null;
+
+            return {
+                ok: false,
+                reachable: status !== null,
+                status,
+                duration: Date.now() - startedAt,
+                value: null,
+                error: status ? `HTTP ${status}` : error.message
+            };
+        }
+    },
+
+    formatConnectivityCheck(check) {
+        if (!check) {
+            return 'Not checked';
+        }
+
+        if (check.ok) {
+            return `${check.value} (HTTP ${check.status}, ${check.duration} ms)`;
+        }
+
+        const status = check.status ? `, HTTP ${check.status}` : '';
+        return `${check.error}${status} (${check.duration} ms)`;
     },
 
     updateScreenDebugData() {
@@ -372,41 +480,23 @@ export default (lat, lng) => ({
 
         this.screenDebugData = [
             { label: 'App viewport', value: `${appViewport} CSS px` },
-            {
-                label: 'App layout viewport',
-                value: `${document.documentElement.clientWidth} × ${document.documentElement.clientHeight} CSS px`
-            },
-            { label: 'Host viewport', value: `${parentViewport} CSS px` },
-            {
-                label: 'Host layout viewport',
-                value: `${parentDocument.documentElement.clientWidth} × ${parentDocument.documentElement.clientHeight} CSS px`
-            },
-            {
-                label: 'Host outer window',
-                value: `${parentWindow.outerWidth} × ${parentWindow.outerHeight} CSS px`
-            },
             { label: 'Screen resolution', value: `${screen.width} × ${screen.height} CSS px` },
             {
                 label: 'Available screen area',
-                value: `${screen.availWidth} × ${screen.availHeight} CSS px at (${screen.availLeft}, ${screen.availTop})`
+                value: `${screen.availWidth} × ${screen.availHeight} CSS px`
             },
-            {
-                label: 'Estimated screen pixels',
-                value: `${Math.round(screen.width * devicePixelRatio)} × ${Math.round(screen.height * devicePixelRatio)} device px`
-            },
+            { label: 'Fullscreen host viewport', value: `${parentViewport} CSS px` },
+            { label: 'Device pixel ratio', value: String(devicePixelRatio) },
             {
                 label: 'Estimated app viewport pixels',
                 value: `${Math.round(window.innerWidth * devicePixelRatio)} × ${Math.round(window.innerHeight * devicePixelRatio)} device px`
             },
-            { label: 'Device pixel ratio', value: String(devicePixelRatio) },
             {
                 label: 'Host visual viewport',
                 value: visualViewport
                     ? `${Math.round(visualViewport.width)} × ${Math.round(visualViewport.height)} CSS px at scale ${visualViewport.scale}`
                     : 'Unavailable'
             },
-            { label: 'Color depth', value: `${screen.colorDepth} bits` },
-            { label: 'Pixel depth', value: `${screen.pixelDepth} bits` },
             {
                 label: 'Screen orientation',
                 value: orientation ? `${orientation.type} (${orientation.angle}°)` : 'Unavailable'

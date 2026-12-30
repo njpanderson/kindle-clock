@@ -2,19 +2,25 @@
 
 ## What this app does
 
-This is a Laravel 11 app that serves a full-screen clock and weather display intended to run in a Kindle browser. `/` is a thin page containing an iframe for `/ui`; the UI itself is rendered by Blade and driven by Alpine.js, with Vite and Tailwind CSS for frontend assets.
+This is a Laravel 11 app that serves a full-screen clock and weather display. The Laravel backend and web app run on a Raspberry Pi; the page is viewed in Chromium 73 on the Kindle. Development happens locally on a Mac using DDEV/Docker. `/` is a thin page containing an iframe for `/ui`; the UI itself is rendered by Blade and driven by Alpine.js, with Vite and Tailwind CSS for frontend assets.
 
 The main Alpine component is `resources/js/components/UI.js`. It coordinates clock/weather updates, day/night and brightness behavior, the toolbar, and Kindle controls. `Clock.js` formats time and sunrise/sunset information; `Weather.js` initializes the weather component. Shared reactive state is in `resources/js/store.js`. Blade view components under `resources/views/components/` provide the clock, weather, image, and toolbar markup.
 
 The Laravel backend supplies the UI, weather forecast, and Kindle-control endpoints. `WeatherService` fetches daily forecasts from Open-Meteo and caches them for an hour. Location and Kindle behavior are configured in `config/kindle.php` from environment variables and config values.
 
+## Development and browser target
+
+The local DDEV project is `kindle-clock` and is available at `https://kindle-clock.ddev.site/`; it uses Docker, PHP 8.3, and MariaDB 10.4. On the LAN, `https://kindle-clock.no36.uk/` resolves through local DNS to the Raspberry Pi at `192.168.1.3`; this URL is not publicly hosted. The Kindle is the browser/device client. Vite's legacy plugin targets Chrome 64+, which includes the Kindle's Chromium 73, but check browser API and CSS compatibility when adding features.
+
 ## Kindle connection
 
-The Kindle has a DHCP reservation at `192.168.1.5`. Keep that address reserved: the backend uses it to reach the device over SSH.
+The Kindle has a DHCP reservation at `192.168.1.5`; the Raspberry Pi hosting the app is at `192.168.1.3`. Keep the Kindle address reserved: the backend uses it to reach the device over SSH. The app runs on the Pi, not on the Kindle.
 
 `KINDLE_IP` in the app's `.env` is read by `KindleService`, which invokes `scripts/run_on_kindle.sh` to run commands on the Kindle as `root`. The script expects the private key at `kindle_ssh_keys/kindle_id_rsa`; the public key must be installed on the Kindle. Never commit or expose private keys. The SSH helper currently disables strict host-key checking.
 
 The `/kindle/*` routes in `routes/web.php` control setup, brightness, ambient-light readings, and setting the Kindle's time. The UI calls these routes for initial setup, light control, and periodic NTP time synchronization. On the deployed server, `.env` is shared between releases; after changing `KINDLE_IP`, refresh Laravel's config cache (the normal deploy task does this).
+
+The debug overlay has Screen and Connectivity tabs. Connectivity checks use the read-only `/kindle/frontlight` and `/kindle/alslux` endpoints; an HTTP response indicates the Pi backend is reachable, while valid readings indicate the Kindle responded through SSH.
 
 ## Display sizing
 
