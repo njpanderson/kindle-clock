@@ -18,7 +18,6 @@ export default {
         },
         fontFamily: {
             sans: ['Rubik', ...defaultTheme.fontFamily.sans],
-            display: ['Inter']
         },
         extend: {
             backgroundImage: {

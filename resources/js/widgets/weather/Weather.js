@@ -3,7 +3,7 @@ import Alpine from 'alpinejs';
 
 import eventBus from '@lib/event-bus';
 import debug from '@lib/debug';
-import { canRunOnTick } from '../lib/utils';
+import { canRunOnTick } from '../../lib/utils';
 
 export default () => ({
     lastRunHour: null,

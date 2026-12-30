@@ -1,6 +1,5 @@
 <div
-    class="flex items-center justify-center h-full"
-    x-show="store.ui.mode === UIMode.full"
+    class="flex h-full items-center justify-center"
 >
     <div class="grid grid-rows-[1fr_max-content] w-full h-full">
         <span

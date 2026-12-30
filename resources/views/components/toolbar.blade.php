@@ -5,6 +5,12 @@
         'translate-x-0': store.toolbar.open
     }"
 >
+    <x-button
+        class="absolute right-2 top-2"
+        @click="closeToolbar"
+        icon="heroicon-o-arrow-right"
+    />
+
     <x-button class="mb-2" @click="initKindle" icon="heroicon-o-cog-8-tooth">
         Init Kindle
     </x-button>
@@ -29,9 +35,7 @@
 
     <div class="flex mt-2">
         <x-button class="mr-2" @click="toggleFullScreen" icon="heroicon-o-arrows-pointing-out"/>
-        <x-button class="mr-2" @click="reload" icon="heroicon-o-arrow-path"/>
-        <x-button class="mr-2" @click="frontLightBoost" icon="heroicon-s-light-bulb"/>
-        <x-button class="" @click="frontLightOff" icon="heroicon-o-light-bulb"/>
+        <x-button @click="reload" icon="heroicon-o-arrow-path"/>
     </div>
 
     <div class="mt-2 w-full text-right px-2 pb-4">
@@ -51,9 +55,4 @@
         </div>
     </div>
 
-    <x-button
-        class="mt-2"
-        @click="closeToolbar"
-        icon="heroicon-o-arrow-right"
-    />
 </nav>

@@ -20,30 +20,6 @@
     --color-background-300: rgb(83, 83, 83);
 }
 
-.text-difference {
-    color: var(--color-background-primary);
-}
-
-.dark .text-difference {
-    color: var(--color-foreground-primary);
-}
-
-.clock-text {
-    text-shadow: 2px 2px 0 var(--color-background-primary),
-        -2px -2px 0 var(--color-background-primary),
-        2px -2px 0 var(--color-background-primary),
-        -2px 2px 0 var(--color-background-primary);
-}
-
-/* inter-500 - latin */
-@font-face {
-    font-display: swap;
-    font-family: 'Inter';
-    font-style: normal;
-    font-weight: 500;
-    src: url('../fonts/inter-v18-latin-500.woff2') format('woff2');
-}
-
 /* rubik-300 - latin */
 @font-face {
     font-display: swap;

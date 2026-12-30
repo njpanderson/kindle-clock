@@ -11,7 +11,8 @@
         <script>
             window.config = {
                 tick: 20000, //ms
-                ...{!! json_encode(config('kindle')) !!}
+                ...{!! json_encode(config('kindle')) !!},
+                widgets: {!! json_encode(config('widgets')) !!}
             }
         </script>
 
@@ -23,81 +24,42 @@
     >
         <main
             x-data="UI('{{ config('kindle.location.lat') }}', '{{ config('kindle.location.lng') }}')"
-            class="absolute select-none overflow-hidden inset-0 bg-background text-foreground max-h-full"
+            class="absolute inset-0 flex select-none flex-col overflow-hidden bg-background text-foreground"
             :class="{
                 'dark': store.ui.darkMode
             }"
-            @touchstart="onUIClick"
             @keyup.window.ctrl.r="reload"
         >
-            <!-- Main UI -->
-            <div
-                class="grid w-full h-full p-3"
-                :class="{
-                    'grid-cols-[45%_1fr]': store.ui.mode === UIMode.full,
-                    'grid-cols-1': store.ui.mode === UIMode.clock,
-                }"
-            >
-                <!-- Image -->
-                <x-potd-image :$potd/>
-
-                <div class="flex flex-col items-center justify-center">
-                    <!-- Clock -->
-                    <x-clock/>
-
-                    <!-- Weather -->
-                    <div class="mx-auto mt-4" x-show="store.ui.mode === UIMode.full">
-                        <x-weather/>
-                    </div>
-                </div>
-            </div>
-
-            <div class="absolute z-10 right-0 top-0 p-2 flex">
-                <span x-show="store.ui.lux !== null" class="flex items-center">
-                    <x-heroicon-s-sun class="size-6"/>
-                    <span x-text="store.ui.lux"></span>
-                </span>
-
-                <span x-show="store.ui.brightness !== null" class="flex items-center ml-2">
-                    <x-heroicon-s-light-bulb class="size-6"/>
-                    <span x-text="store.ui.brightness"></span>
-                </span>
-
-                <x-button
-                    @click="toggleUIMode"
-                    :bordered="false"
-                >
-                    <x-heroicon-s-clock class="size-6" x-show="store.ui.mode === UIMode.full" title="Full"/>
-                    <x-heroicon-s-photo class="size-6" x-show="store.ui.mode === UIMode.clock" title="Clock"/>
-                </x-button>
-            </div>
-
-            <div class="absolute z-10 right-0 bottom-0 p-2">
-                <x-button
-                    @click="openToolbar"
-                    :bordered="false"
-                    icon="heroicon-o-arrow-left"
-                />
-            </div>
+            <x-system-bar/>
+            <x-widget-manager :$potd/>
 
             {{-- Toolbar --}}
             <x-toolbar/>
+            <x-widget-picker/>
 
             <div
                 x-show="screenDebugOpen"
                 x-transition.opacity
+                @click.self="closeScreenDebug"
+                @keyup.escape.window="closeScreenDebug"
                 class="absolute inset-0 z-[60] flex items-center justify-center bg-black/60 p-4"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="screen-debug-title"
             >
-                <section class="max-h-full w-full max-w-xl overflow-auto rounded-lg border border-foreground bg-background p-4 shadow-xl">
-                    <header class="mb-4 flex items-center justify-between">
-                        <h2 id="screen-debug-title" class="text-2xl font-medium">Debug</h2>
-                        <x-button @click="closeScreenDebug" aria-label="Close screen debug">
-                            Close
-                        </x-button>
-                    </header>
+                <div class="relative max-h-full w-full max-w-xl">
+                    <button
+                        type="button"
+                        class="absolute -right-3 -top-3 z-10 flex size-9 items-center justify-center rounded-full border border-foreground bg-background text-foreground shadow-lg"
+                        aria-label="Close debug"
+                        title="Close"
+                        @click="closeScreenDebug"
+                    >
+                        <x-heroicon-o-x-mark class="size-5"/>
+                    </button>
+
+                    <section class="max-h-[calc(100vh-2rem)] overflow-auto rounded-xl border border-foreground bg-background p-5 text-foreground shadow-xl">
+                        <h2 id="screen-debug-title" class="mb-4 pr-10 text-2xl font-medium">Debug</h2>
 
                     <div class="mb-4 flex border-b border-foreground/30" role="tablist" aria-label="Debug information">
                         <button
@@ -205,7 +167,8 @@
                             <span x-text="connectivity.checking ? 'Checking...' : 'Check again'"></span>
                         </x-button>
                     </div>
-                </section>
+                    </section>
+                </div>
             </div>
 
             {{-- refresh layer, nothing to see here --}}

@@ -2,8 +2,6 @@ import Alpine from 'alpinejs';
 import dayjs from 'dayjs';
 import axios from 'axios';
 
-import { UIMode } from '@lib/constants';
-
 export default () => ({
     tick: {
         count: 0,
@@ -17,7 +15,6 @@ export default () => ({
         fields: {
             brightness: 0
         },
-        mode: Alpine.$persist(UIMode.full).as('store.ui.mode'),
         lux: null
     },
 
@@ -27,6 +24,10 @@ export default () => ({
 
     weather: {
         daily: [],
+    },
+
+    widgets: {
+        slots: Alpine.$persist(['artwork', 'weather']).as('store.widgets.slots')
     },
 
     toolbar: {

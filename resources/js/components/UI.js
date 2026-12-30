@@ -18,6 +18,7 @@ export default (lat, lng) => ({
     screenDebugOpen: false,
     screenDebugTab: 'screen',
     screenDebugData: [],
+    widgetPickerOpen: false,
     connectivity: {
         checking: false,
         checkedAt: null,
@@ -41,18 +42,38 @@ export default (lat, lng) => ({
         };
     },
 
-    get canDisableLight() {
-        return (
-            !this.store.toolbar.open
-        );
+    get currentTime() {
+        return this.now ? this.now.format('h:mm a') : '';
     },
 
-    timers: [],
+    get currentDate() {
+        return this.now ? this.now.format('ddd, MMM D') : '';
+    },
+
+    get dayProgress() {
+        if (!this.now) {
+            return 0;
+        }
+
+        const phase = sun.getPhase(this.tap);
+        return sun.getPhaseSpan(this.tap, phase.start, phase.end);
+    },
+
+    get availableWidgets() {
+        const disabledWidgets = window.config.widgets.disabled;
+
+        return [
+            { id: 'artwork', label: 'Artwork' },
+            { id: 'weather', label: 'Weather' },
+            { id: 'calendar', label: 'Calendar' }
+        ].filter((widget) => !disabledWidgets.includes(widget.id));
+    },
 
     init() {
         debug.log('UI init');
 
         this.store = Alpine.store('state');
+        this.normalizeWidgetSlots();
 
         const parentDocument = window.parent.document;
 
@@ -68,7 +89,8 @@ export default (lat, lng) => ({
             this.showScreenDebug();
         }
 
-        this.initModes();
+        this.initSunState();
+        this.setKindleTime();
 
         // Set up the kindle...
         // !this.debug
@@ -105,26 +127,15 @@ export default (lat, lng) => ({
             });
     },
 
-    initModes() {
+    initSunState() {
         this.now = dayjs();
 
         this.store.sun.isNight = sun.isNight(this.tap);
         this.store.ui.darkMode = this.store.sun.isNight;
-
-        this.setUIMode(this.store.sun.isNight ? UIMode.clock : UIMode.full, false);
-    },
-
-    toggleUIMode() {
-        this.setUIMode(
-            (this.store.ui.mode === UIMode.clock ?
-                UIMode.full :
-                UIMode.clock),
-            false
-        );
     },
 
     bindEventsAndWatchers() {
-        // Switch dark mode (if set) and ui mode based on sun
+        // Switch dark mode based on the sun when configured
         this.$watch('store.sun.isNight', (isNight, previousIsNight) => {
             // Based on the night value...
             if (isNight !== previousIsNight) {
@@ -133,8 +144,6 @@ export default (lat, lng) => ({
                     this.setDarkMode(isNight);
                 }
 
-                // ... And set the UI mode (between full and clock)
-                this.setUIMode(isNight ? UIMode.clock : UIMode.full, false);
             }
         });
 
@@ -160,9 +169,14 @@ export default (lat, lng) => ({
         eventBus.bind('ui:tick', this.onTick.bind(this));
     },
 
-    onUIClick() {
-        // Boost front light
-        this.frontLightBoost();
+    setKindleTime() {
+        axios.post('/kindle/set-time')
+            .then((response) => {
+                debug.log('Set time over NTP', response);
+            })
+            .catch((error) => {
+                console.error('Failed to synchronize Kindle time', error);
+            });
     },
 
     onTick(event) {
@@ -177,6 +191,10 @@ export default (lat, lng) => ({
 
         if (canRunOnTick(event.detail.tickCount, 15, 'minute')) {
             this.refreshDisplay();
+        }
+
+        if (canRunOnTick(event.detail.tickCount, 1, 'hour')) {
+            this.setKindleTime();
         }
     },
 
@@ -238,31 +256,6 @@ export default (lat, lng) => ({
             });
     },
 
-    frontLightBoost() {
-        debug.log(`Boosting front light`);
-
-        debug.log('this.store.ui.brightness', this.store.ui.brightness, Math.round(this.store.ui.brightness * 0.05))
-
-        let boost = this.store.ui.brightness + Math.round(this.store.ui.brightness * 0.05);
-
-        if (this.store.ui.brightness >= boost)
-            boost = this.store.ui.brightness + 3;
-
-        if (this.store.ui.brightness > window.config.brightness.max)
-            this.store.ui.brightness = window.config.brightness.max;
-
-        this.brightness(boost, false, false)
-            .then(() => {
-                window.setTimeout(() => {
-                    this.resetBrightness();
-                }, 5000);
-            });
-    },
-
-    frontLightOff() {
-        this.brightness(0, true);
-    },
-
     async setAutoBrightness() {
         if (!window.config.brightness.auto.enabled)
             return;
@@ -302,57 +295,18 @@ export default (lat, lng) => ({
         }
     },
 
-    resetBrightness() {
-        if (!this.canDisableLight) {
-            // If couldn't set back to initial
-            debug.log(`Setting 2s timeout to change brightness level to ${this.store.ui.brightness}`);
-
-            window.setTimeout(() => {
-                this.resetBrightness();
-            }, 1000);
-
-            return;
-        }
-
-        this.brightness(this.store.ui.brightness, true);
-    },
-
-    async brightness(brightness, force = false, save = true) {
+    async brightness(brightness, force = false) {
         if (this.store.ui.brightness === brightness && !force) {
             return Promise.resolve();
         }
 
-        debug.log(`Setting ${(save ? '' : 'temporary ')}brightness level to ${brightness}`);
+        debug.log(`Setting brightness level to ${brightness}`);
 
         return axios.patch(`/kindle/brightness/${brightness}`)
             .then(() => {
-                if (save) {
-                    this.store.ui.brightness = brightness;
-                }
+                this.store.ui.brightness = brightness;
             })
             .catch(console.error);
-    },
-
-    getBgImageStyle() {
-        if (this.store.ui.mode !== UIMode.full)
-            return '';
-
-        return 'background-image: url(\'images/potd/night/32305g1.jpg\')';
-    },
-
-    setUIMode(mode, delay = true) {
-        debug.log('setUIMode', mode, delay);
-        if (this.timers.setUIMode)
-            clearTimeout(this.timers.setUIMode);
-
-        if (delay) {
-            this.timers.setUIMode = setTimeout(() => {
-                this.setUIMode(mode, false);
-            }, 10000);
-            return;
-        }
-
-        this.store.ui.mode = mode;
     },
 
     openToolbar() {
@@ -361,6 +315,54 @@ export default (lat, lng) => ({
 
     closeToolbar() {
         this.store.toolbar.open = false;
+    },
+
+    openWidgetPicker() {
+        this.widgetPickerOpen = true;
+    },
+
+    closeWidgetPicker() {
+        this.widgetPickerOpen = false;
+    },
+
+    normalizeWidgetSlots() {
+        const availableIds = this.availableWidgets.map((widget) => widget.id);
+        const savedSlots = this.store.widgets.slots;
+        const slots = [0, 1].map((index) => {
+            const widgetId = Array.isArray(savedSlots) ? savedSlots[index] : null;
+            return availableIds.includes(widgetId) ? widgetId : null;
+        });
+
+        if (slots[0] && slots[0] === slots[1]) {
+            slots[1] = null;
+        }
+
+        this.store.widgets.slots = slots;
+    },
+
+    assignWidgetToSlot(slotIndex, widgetId) {
+        if (
+            (slotIndex !== 0 && slotIndex !== 1) ||
+            !this.availableWidgets.some((widget) => widget.id === widgetId)
+        ) {
+            console.error('Cannot assign an unavailable widget to this slot', { slotIndex, widgetId });
+            return;
+        }
+
+        const slots = [...this.store.widgets.slots];
+        const otherSlot = slotIndex === 0 ? 1 : 0;
+
+        if (slots[otherSlot] === widgetId) {
+            slots[otherSlot] = null;
+        }
+
+        slots[slotIndex] = widgetId;
+        this.store.widgets.slots = slots;
+    },
+
+    widgetLabel(widgetId) {
+        const widget = this.availableWidgets.find((item) => item.id === widgetId);
+        return widget ? widget.label : 'Empty slot';
     },
 
     showScreenDebug() {

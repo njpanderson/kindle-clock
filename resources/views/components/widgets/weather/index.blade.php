@@ -1,14 +1,10 @@
-<div x-data="Weather">
+<div x-data="Weather" class="flex h-full w-full min-w-0 items-center justify-center overflow-hidden">
     <ul
-        class="flex items-start mx-auto w-min"
+        class="flex w-full items-start justify-center"
     >
         <template x-for="day, index in store.weather.daily" x-key="day.time">
             <li
-                class="flex flex-col items-center grow-0 shrink-0 px-6"
-                :class="{
-                    'w-1/3': store.ui.mode === UIMode.clock,
-                    'w-1/2': store.ui.mode === UIMode.full
-                }"
+                class="flex w-1/2 shrink-0 flex-col items-center px-3"
                 x-show="index <= 1">
                 <span class="block w-full text-center text-3xl" x-text="day.dayName"></span>
 
