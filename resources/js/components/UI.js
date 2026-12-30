@@ -18,6 +18,15 @@ export default (lat, lng) => ({
     screenDebugOpen: false,
     screenDebugTab: 'screen',
     screenDebugData: [],
+    screenDebugColors: [],
+    screenDebugColorVariables: [
+        '--color-foreground-primary',
+        '--color-foreground-300',
+        '--color-foreground-500',
+        '--color-foreground-700',
+        '--color-background-primary',
+        '--color-background-300'
+    ],
     widgetPickerOpen: false,
     connectivity: {
         checking: false,
@@ -79,15 +88,7 @@ export default (lat, lng) => ({
 
         parentDocument.addEventListener('fullscreenchange', () => {
             this.updateScreenDebugData();
-
-            if (parentDocument.fullscreenElement) {
-                this.showScreenDebug();
-            }
         });
-
-        if (parentDocument.fullscreenElement) {
-            this.showScreenDebug();
-        }
 
         this.initSunState();
         this.setKindleTime();
@@ -481,8 +482,14 @@ export default (lat, lng) => ({
         const devicePixelRatio = parentWindow.devicePixelRatio;
         const visualViewport = parentWindow.visualViewport;
         const orientation = screen.orientation;
+        const styles = window.getComputedStyle(this.$root);
         const appViewport = `${window.innerWidth} × ${window.innerHeight}`;
         const parentViewport = `${parentWindow.innerWidth} × ${parentWindow.innerHeight}`;
+
+        this.screenDebugColors = this.screenDebugColorVariables.map((variable) => ({
+            variable,
+            value: styles.getPropertyValue(variable).trim()
+        }));
 
         this.screenDebugData = [
             { label: 'App viewport', value: `${appViewport} CSS px` },
@@ -537,10 +544,13 @@ export default (lat, lng) => ({
      * Toggle full screen on the parent frame
      */
     toggleFullScreen() {
-        if (!window.parent.document.fullscreenElement) {
-            window.parent.document.documentElement.requestFullscreen();
-        } else if (window.parent.document.exitFullscreen) {
-            window.parent.document.exitFullscreen();
+        const parentDocument = window.parent.document;
+
+        if (!parentDocument.fullscreenElement) {
+            return parentDocument.documentElement.requestFullscreen()
+                .then(() => this.showScreenDebug());
+        } else if (parentDocument.exitFullscreen) {
+            return parentDocument.exitFullscreen();
         }
     }
 });

@@ -92,6 +92,21 @@
                         >
                             Connectivity
                         </button>
+                        <button
+                            type="button"
+                            role="tab"
+                            id="screen-debug-tab-palette"
+                            aria-controls="screen-debug-panel-palette"
+                            :aria-selected="screenDebugTab === 'palette'"
+                            :class="{
+                                'border-b-2 border-foreground bg-foreground text-background font-medium': screenDebugTab === 'palette',
+                                'border-b-2 border-transparent bg-background text-foreground': screenDebugTab !== 'palette'
+                            }"
+                            class="px-4 py-2"
+                            @click="selectScreenDebugTab('palette')"
+                        >
+                            Palette
+                        </button>
                     </div>
 
                     <div
@@ -109,6 +124,31 @@
                                 <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
                                     <dt class="pr-3 font-medium" x-text="item.label"></dt>
                                     <dd class="break-words text-right" x-text="item.value"></dd>
+                                </div>
+                            </template>
+                        </dl>
+                    </div>
+
+                    <div
+                        x-show="screenDebugTab === 'palette'"
+                        id="screen-debug-panel-palette"
+                        role="tabpanel"
+                        aria-labelledby="screen-debug-tab-palette"
+                    >
+                        <p class="mb-3">Computed CSS color variables for the active theme.</p>
+
+                        <dl class="space-y-2">
+                            <template x-for="item in screenDebugColors" :key="item.variable">
+                                <div class="flex items-center border-b border-foreground/20 pb-2">
+                                    <span
+                                        class="mr-3 size-10 shrink-0 border border-foreground/30"
+                                        :style="`background-color: var(${item.variable})`"
+                                        aria-hidden="true"
+                                    ></span>
+                                    <div class="min-w-0">
+                                        <dt class="break-words font-medium" x-text="item.variable"></dt>
+                                        <dd class="text-sm text-foreground/70" x-text="item.value"></dd>
+                                    </div>
                                 </div>
                             </template>
                         </dl>
