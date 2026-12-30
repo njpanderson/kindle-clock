@@ -132,7 +132,10 @@ export default (lat, lng) => ({
         this.now = dayjs();
 
         this.store.sun.isNight = sun.isNight(this.tap);
-        this.store.ui.darkMode = this.store.sun.isNight;
+
+        if (window.config.darkMode.mode === DarkMode.sun) {
+            this.store.ui.darkMode = this.store.sun.isNight;
+        }
     },
 
     bindEventsAndWatchers() {
