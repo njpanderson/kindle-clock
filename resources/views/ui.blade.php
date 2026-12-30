@@ -166,19 +166,22 @@
                             </template>
                         </dl>
 
-                        <h3 class="mb-2 mt-4 font-medium">16-level grayscale test</h3>
-                        <div class="grid grid-cols-8">
-                            <template x-for="item in screenDebugGrayLevels" :key="item.level">
-                                <div class="p-1 text-center" :title="`${item.level}: ${item.hex}`">
-                                    <div
-                                        class="h-6 border border-foreground/30"
-                                        :style="`background-color: ${item.color}`"
-                                        aria-hidden="true"
-                                    ></div>
-                                    <span class="block text-xs" x-text="item.level"></span>
-                                    <span class="block text-[10px] text-foreground/70" x-text="item.hex"></span>
-                                </div>
-                            </template>
+                        <div class="mt-4 p-2" style="background-color: rgb(128, 128, 128)">
+                            <h3 class="mb-1 font-medium">16-level grayscale test</h3>
+                            <p class="mb-2 text-xs">Fixed RGB swatches on a neutral gray backing.</p>
+                            <div class="grid grid-cols-8">
+                                <template x-for="item in screenDebugGrayLevels" :key="item.level">
+                                    <div class="p-1 text-center" :title="`${item.level}: ${item.hex}`">
+                                        <div
+                                            class="h-6"
+                                            :style="`background-color: ${item.color}`"
+                                            aria-hidden="true"
+                                        ></div>
+                                        <span class="block text-xs" x-text="item.level"></span>
+                                        <span class="block text-[10px] text-foreground/70" x-text="item.hex"></span>
+                                    </div>
+                                </template>
+                            </div>
                         </div>
                     </div>
 
