@@ -1,0 +1,35 @@
+# Project guide
+
+## What this app does
+
+This is a Laravel 11 app that serves a full-screen clock and weather display intended to run in a Kindle browser. `/` is a thin page containing an iframe for `/ui`; the UI itself is rendered by Blade and driven by Alpine.js, with Vite and Tailwind CSS for frontend assets.
+
+The main Alpine component is `resources/js/components/UI.js`. It coordinates clock/weather updates, day/night and brightness behavior, the toolbar, and Kindle controls. `Clock.js` formats time and sunrise/sunset information; `Weather.js` initializes the weather component. Shared reactive state is in `resources/js/store.js`. Blade view components under `resources/views/components/` provide the clock, weather, image, and toolbar markup.
+
+The Laravel backend supplies the UI, weather forecast, and Kindle-control endpoints. `WeatherService` fetches daily forecasts from Open-Meteo and caches them for an hour. Location and Kindle behavior are configured in `config/kindle.php` from environment variables and config values.
+
+## Kindle connection
+
+The Kindle has a DHCP reservation at `192.168.1.5`. Keep that address reserved: the backend uses it to reach the device over SSH.
+
+`KINDLE_IP` in the app's `.env` is read by `KindleService`, which invokes `scripts/run_on_kindle.sh` to run commands on the Kindle as `root`. The script expects the private key at `kindle_ssh_keys/kindle_id_rsa`; the public key must be installed on the Kindle. Never commit or expose private keys. The SSH helper currently disables strict host-key checking.
+
+The `/kindle/*` routes in `routes/web.php` control setup, brightness, ambient-light readings, and setting the Kindle's time. The UI calls these routes for initial setup, light control, and periodic NTP time synchronization. On the deployed server, `.env` is shared between releases; after changing `KINDLE_IP`, refresh Laravel's config cache (the normal deploy task does this).
+
+## Display sizing
+
+On the current Kindle, the UI reports an app viewport of about **840 × 632 CSS pixels** at device pixel ratio 2. Design and size the interface in CSS pixels; the DPR describes rendering density, not extra CSS layout space. The corresponding 1680 × 1264 device-pixel figure is an estimate. Check the debug overlay after entering fullscreen if the available viewport changes.
+
+## Build and deployment
+
+- `npm run dev` starts the frontend dev server; `npm run build` builds production assets.
+- `composer deploy` runs the Deployer script in `deploy.php`. It builds assets locally, deploys to host `nevis`, uploads assets, installs dependencies, refreshes Laravel caches, runs migrations, and publishes the release.
+- Deployer shares `.env`, `database.sqlite`, `storage`, and `kindle_ssh_keys` across releases. Migrations run as part of deployment.
+
+## Where to look
+
+- HTTP routes: `routes/web.php`
+- Kindle SSH and commands: `app/Services/KindleService.php`, `scripts/run_on_kindle.sh`, `app/Http/Controllers/KindleController.php`
+- App configuration: `config/kindle.php`
+- Frontend entry and components: `resources/js/bootstrap.js`, `resources/js/components/`, `resources/views/`
+- Deployment: `deploy.php`
