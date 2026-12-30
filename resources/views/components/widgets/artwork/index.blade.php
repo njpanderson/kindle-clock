@@ -7,9 +7,18 @@
             class="block w-full h-full rounded-lg overflow-hidden bg-cover bg-center"
         ></span>
 
-        <p class="mt-2 leading-5">
-            <b>{{ $potd['title'] }}</b><br>
-            <i>{{ $potd['artist'] }} — {{ $potd['year'] }}</i>
-        </p>
+        @if ($potd['title'] || $potd['artist'] || $potd['year'])
+            <p class="mt-2 leading-5">
+                @if ($potd['title'])
+                    <b>{{ $potd['title'] }}</b>
+                @endif
+                @if ($potd['artist'] || $potd['year'])
+                    @if ($potd['title'])
+                        <br>
+                    @endif
+                    <i>{{ $potd['artist'] }}@if ($potd['artist'] && $potd['year']) — @endif{{ $potd['year'] }}</i>
+                @endif
+            </p>
+        @endif
     </div>
 </div>
