@@ -17,8 +17,9 @@ Rework the bedside clock into a desk-assistant dashboard while keeping the Kindl
 
 ## Implementation status
 
-- The system bar, left/right slots, picker, and `DISABLED_WIDGETS` configuration are implemented. Artwork, Weather, and a local-only Calendar are available, with square Monday-first date cells, subtle weekend shading, a full-cell highlight for today, and a time-only 24-hour scroller that centers on the current hour. Events and iCloud remain deferred.
-- iCloud connectivity, Hello World, and the seven-day Weather layout remain deferred. Build, template, and Kindle-device validation are still outstanding.
+- The system bar, left/right slots, picker, and `DISABLED_WIDGETS` configuration are implemented. Artwork, Weather, and Calendar are available; Calendar has square Monday-first date cells, weekend shading, a full-cell highlight for today, event dots beneath each date, and a selected-day event list above the grid.
+- A read-only iCloud CalDAV service fetches and caches each displayed month's events for 30 minutes. The month endpoint returns compact filled/continuation marker counts; a separate day endpoint returns full event summaries for the selected-day list.
+- Hello World and the seven-day Weather layout remain deferred. Kindle-device validation is still outstanding.
 
 ## Target experience
 

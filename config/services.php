@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'icloud' => [
+        'username' => env('ICLOUD_USERNAME'),
+        'app_password' => env('ICLOUD_APP_PASSWORD'),
+        'caldav_url' => 'https://caldav.icloud.com/',
+    ],
+
 ];

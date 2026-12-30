@@ -60,12 +60,41 @@
     background-color: rgb(83, 83, 83);
 }
 
+.calendar-selected {
+    outline: 2px solid var(--color-foreground-primary);
+    outline-offset: -2px;
+}
+
+.calendar-events-fade {
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0), var(--color-background-primary));
+}
+
+.dark .calendar-events-fade {
+    background: linear-gradient(to bottom, rgba(6, 6, 6, 0), var(--color-background-primary));
+}
+
 .calendar-weekend {
     background-color: rgba(0, 0, 0, 0.12);
 }
 
 .dark .calendar-weekend {
     background-color: rgba(255, 255, 255, 0.12);
+}
+
+.calendar-week-row {
+    position: relative;
+}
+
+.calendar-week-row::before {
+    position: absolute;
+    top: -1px;
+    right: 0;
+    left: 71.4286%;
+    z-index: 1;
+    height: 1px;
+    background-color: #fff;
+    content: '';
+    pointer-events: none;
 }
 
 .scrollbar-hidden {

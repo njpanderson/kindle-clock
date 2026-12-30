@@ -1,21 +1,21 @@
-<header class="flex h-11 shrink-0 items-center border-b system-bar-border bg-background px-2 text-base">
+<header class="relative flex h-11 shrink-0 items-center border-b system-bar-border bg-background px-2 text-base">
     <div class="flex min-w-0 flex-1 items-center">
         <span class="shrink-0 font-medium" x-text="currentTime"></span>
+    </div>
 
-        <div
-            class="relative ml-2 flex h-7 w-36 shrink-0 items-center overflow-hidden rounded-full border border-foreground bg-fore-back"
-            role="progressbar"
-            aria-label="Current day progress"
-            aria-valuemin="0"
-            aria-valuemax="100"
-            :aria-valuenow="Math.round(dayProgress)"
-            :style="`--fore-width: ${dayProgress}%`"
-        >
-            <span
-                class="relative z-10 w-full px-2 text-center font-medium text-white mix-blend-difference"
-                x-text="currentDate"
-            ></span>
-        </div>
+    <div
+        class="absolute left-1/2 top-1/2 flex h-7 w-36 -translate-x-1/2 -translate-y-1/2 items-center overflow-hidden rounded-full border border-foreground bg-fore-back"
+        role="progressbar"
+        aria-label="Current day progress"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        :aria-valuenow="Math.round(dayProgress)"
+        :style="`--fore-width: ${dayProgress}%`"
+    >
+        <span
+            class="relative z-10 w-full px-2 text-center font-medium text-white mix-blend-difference"
+            x-text="currentDate"
+        ></span>
     </div>
 
     <div class="ml-2 flex shrink-0 items-center">
