@@ -10,7 +10,7 @@ return [
          *  - sun: Automatically switch based on sunrise/set
          *  - lux: Automatically switch when the light level reaches a threshold
          */
-        'mode' => 'manual',
+        'mode' => 'lux',
         'lux' => [
             // Lux levels under this amount will switch the display to dark mode
             'level' => 20
@@ -20,7 +20,7 @@ return [
     'brightness' => [
         'initial' => 1,
         'min' => 0,
-        'max' => 10,
+        'max' => 21,
 
         /**
          * Set auto.enabled to true if you want the backlight light level to be
