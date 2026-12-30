@@ -3,6 +3,7 @@
 namespace Tests\Unit;
 
 use App\Helpers\Potd;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -75,5 +76,38 @@ class PotdTest extends TestCase
         $this->assertGreaterThan(1, count($shades));
 
         imagedestroy($processed);
+    }
+
+    public function test_daily_rotation_continues_across_new_year(): void
+    {
+        Storage::fake('images');
+        config(['potd' => [
+            ['src' => 'first.png'],
+            ['src' => 'second.png'],
+        ]]);
+
+        $source = imagecreatetruecolor(1, 1);
+        $gray = imagecolorallocate($source, 128, 128, 128);
+        imagesetpixel($source, 0, 0, $gray);
+
+        ob_start();
+        imagepng($source);
+        $sourcePng = ob_get_clean();
+        imagedestroy($source);
+
+        Storage::disk('images')->put('potd/first.png', $sourcePng);
+        Storage::disk('images')->put('potd/second.png', $sourcePng);
+
+        Carbon::setTestNow('2026-12-31 12:00:00');
+
+        try {
+            $lastDayOfYear = Potd::getPotd();
+            Carbon::setTestNow('2027-01-01 12:00:00');
+            $firstDayOfNextYear = Potd::getPotd();
+        } finally {
+            Carbon::setTestNow();
+        }
+
+        $this->assertNotSame($lastDayOfYear['src'], $firstDayOfNextYear['src']);
     }
 }

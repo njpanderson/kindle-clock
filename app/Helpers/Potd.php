@@ -18,7 +18,10 @@ class Potd {
             throw new RuntimeException('No picture-of-the-day images are configured.');
         }
 
-        $index = (int) date('z') % count($items);
+        $todayDate = now(config('app.timezone'))->startOfDay();
+        $epoch = $todayDate->copy()->setDate(1970, 1, 1);
+        $daysSinceEpoch = (int) $epoch->diff($todayDate)->format('%r%a');
+        $index = (($daysSinceEpoch % count($items)) + count($items)) % count($items);
         $today = $items[$index];
 
         $sourcePath = 'potd/' . $today['src'];
