@@ -20,6 +20,14 @@
     --color-background-300: rgb(83, 83, 83);
 }
 
+.system-bar-border {
+    border-color: rgba(0, 0, 0, 0.28);
+}
+
+.dark .system-bar-border {
+    border-color: rgba(255, 255, 255, 0.28);
+}
+
 .calendar-border {
     border-color: rgba(0, 0, 0, 0.28);
 }
