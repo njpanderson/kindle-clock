@@ -17,7 +17,7 @@
     --theme-subtle-border: var(--color-eink-gray-300);
     --theme-surface: var(--color-eink-gray-300);
     --theme-current-background: var(--color-eink-gray-400);
-    --theme-weekend-background: var(--color-eink-gray-400);
+    --theme-weekend-background: var(--color-eink-gray-300);
 }
 
 .dark {

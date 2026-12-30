@@ -70,10 +70,11 @@
             aria-labelledby="calendar-month"
         >
             <div class="grid h-8 grid-cols-7 border-t calendar-border" role="row">
-                <template x-for="weekday in weekdays" :key="weekday">
+                <template x-for="(weekday, index) in weekdays" :key="weekday">
                     <div
                         class="last:border-r-0 flex items-center justify-center border-r calendar-border text-sm font-medium"
                         role="columnheader"
+                        :class="{ 'calendar-weekend': index >= 5 }"
                         x-text="weekday"
                     ></div>
                 </template>

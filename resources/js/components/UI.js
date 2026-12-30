@@ -56,7 +56,7 @@ export default (lat, lng) => ({
     },
 
     get currentDate() {
-        return this.now ? this.now.format('ddd, MMM D') : '';
+        return this.now ? this.now.format('dddd, MMM Do') : '';
     },
 
     get dayProgress() {

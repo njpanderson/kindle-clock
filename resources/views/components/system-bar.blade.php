@@ -4,7 +4,7 @@
     </div>
 
     <div
-        class="system-bar-progress absolute left-1/2 top-1/2 flex h-7 w-36 -translate-x-1/2 -translate-y-1/2 items-center overflow-hidden rounded-full border border-foreground"
+        class="system-bar-progress absolute left-1/2 top-1/2 flex h-7 w-52 -translate-x-1/2 -translate-y-1/2 items-center overflow-hidden rounded-full border border-foreground"
         role="progressbar"
         aria-label="Current day progress"
         aria-valuemin="0"
