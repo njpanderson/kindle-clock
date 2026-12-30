@@ -12,6 +12,8 @@ The Laravel backend supplies the UI, weather forecast, and Kindle-control endpoi
 
 The local DDEV project is `kindle-clock` and is available at `https://kindle-clock.ddev.site/`; it uses Docker, PHP 8.3, and MariaDB 10.4. Production is a LAN-only deployment on a Raspberry Pi, reached through local DNS; it is not publicly hosted. The Kindle is the browser/device client. Vite's legacy plugin targets Chrome 64+, which includes the Kindle's Chromium 73, but check browser API and CSS compatibility when adding features.
 
+Avoid CSS `gap`, `row-gap`, and `column-gap` (including Tailwind `gap-*` utilities) in frontend layouts; do not rely on them for Chromium 73. Use margins, padding, or borders for spacing.
+
 ## Kindle connection
 
 The Kindle has a reserved LAN address; keep its DHCP reservation consistent with `KINDLE_IP`. To find the configured Kindle address, read only `KINDLE_IP` from the local or deployed `.env` (do not dump or share the full file). To find the Pi's current LAN address, resolve the production hostname in `deploy.php` using the home's local DNS. These lookups may not work off the LAN. The backend uses the Kindle address to reach the device over SSH. The app runs on the Pi, not on the Kindle. Avoid copying private LAN addresses or local-only hostnames into tracked files.

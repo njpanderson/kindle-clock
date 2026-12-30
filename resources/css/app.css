@@ -20,12 +20,44 @@
     --color-background-300: rgb(83, 83, 83);
 }
 
+.calendar-border {
+    border-color: rgba(0, 0, 0, 0.28);
+}
+
+.dark .calendar-border {
+    border-color: rgba(255, 255, 255, 0.28);
+}
+
+.calendar-hour-divider {
+    border-color: rgba(0, 0, 0, 0.18);
+}
+
+.dark .calendar-hour-divider {
+    border-color: rgba(255, 255, 255, 0.18);
+}
+
+.calendar-header {
+    background-color: rgb(220, 220, 220);
+}
+
+.dark .calendar-header {
+    background-color: rgb(45, 45, 45);
+}
+
+.calendar-current {
+    background-color: rgb(190, 190, 190);
+}
+
+.dark .calendar-current {
+    background-color: rgb(83, 83, 83);
+}
+
 .calendar-weekend {
-    background-color: rgba(0, 0, 0, 0.06);
+    background-color: rgba(0, 0, 0, 0.12);
 }
 
 .dark .calendar-weekend {
-    background-color: rgba(255, 255, 255, 0.08);
+    background-color: rgba(255, 255, 255, 0.12);
 }
 
 .scrollbar-hidden {

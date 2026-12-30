@@ -106,8 +106,8 @@
 
                         <dl class="space-y-2">
                             <template x-for="item in screenDebugData" :key="item.label">
-                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-3 border-b border-foreground/20 pb-2">
-                                    <dt class="font-medium" x-text="item.label"></dt>
+                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
+                                    <dt class="pr-3 font-medium" x-text="item.label"></dt>
                                     <dd class="break-words text-right" x-text="item.value"></dd>
                                 </div>
                             </template>
@@ -125,36 +125,36 @@
                         </p>
 
                         <dl class="space-y-2">
-                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-3 border-b border-foreground/20 pb-2">
-                                <dt class="font-medium">Backend origin</dt>
+                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
+                                <dt class="pr-3 font-medium">Backend origin</dt>
                                 <dd class="break-words text-right" x-text="connectivity.backendOrigin"></dd>
                             </div>
-                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-3 border-b border-foreground/20 pb-2">
-                                <dt class="font-medium">Browser network</dt>
+                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
+                                <dt class="pr-3 font-medium">Browser network</dt>
                                 <dd class="text-right" x-text="connectivity.browserOnline === null ? 'Not checked' : (connectivity.browserOnline ? 'Online' : 'Offline')"></dd>
                             </div>
-                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-3 border-b border-foreground/20 pb-2">
-                                <dt class="font-medium">Backend API</dt>
+                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
+                                <dt class="pr-3 font-medium">Backend API</dt>
                                 <dd class="text-right" x-text="connectivity.backendStatus"></dd>
                             </div>
-                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-3 border-b border-foreground/20 pb-2">
-                                <dt class="font-medium">Kindle connection</dt>
+                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
+                                <dt class="pr-3 font-medium">Kindle connection</dt>
                                 <dd class="text-right" x-text="connectivity.kindleStatus"></dd>
                             </div>
-                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-3 border-b border-foreground/20 pb-2">
-                                <dt class="font-medium">Kindle address</dt>
+                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
+                                <dt class="pr-3 font-medium">Kindle address</dt>
                                 <dd class="text-right" x-text="connectivity.kindleIp"></dd>
                             </div>
-                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-3 border-b border-foreground/20 pb-2">
-                                <dt class="font-medium">Front light</dt>
+                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
+                                <dt class="pr-3 font-medium">Front light</dt>
                                 <dd class="break-words text-right" x-text="formatConnectivityCheck(connectivity.frontLight)"></dd>
                             </div>
-                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-3 border-b border-foreground/20 pb-2">
-                                <dt class="font-medium">Ambient light</dt>
+                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
+                                <dt class="pr-3 font-medium">Ambient light</dt>
                                 <dd class="break-words text-right" x-text="formatConnectivityCheck(connectivity.ambientLight)"></dd>
                             </div>
-                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-3 border-b border-foreground/20 pb-2">
-                                <dt class="font-medium">Last checked</dt>
+                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
+                                <dt class="pr-3 font-medium">Last checked</dt>
                                 <dd class="text-right" x-text="connectivity.checkedAt || 'Not checked'"></dd>
                             </div>
                         </dl>

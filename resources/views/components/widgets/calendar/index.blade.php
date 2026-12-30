@@ -1,8 +1,8 @@
 <div
     x-data="Calendar"
-    class="flex h-full min-h-0 w-full flex-col overflow-hidden rounded-lg border border-foreground/30"
+    class="flex h-full min-h-0 w-full flex-col overflow-hidden rounded-lg border calendar-border"
 >
-    <header class="flex h-10 shrink-0 items-center justify-center border-b border-foreground/20 bg-background-300">
+    <header class="flex h-10 shrink-0 items-center justify-center border-b calendar-border calendar-header">
         <h2 id="calendar-month" class="text-xl font-medium" x-text="monthLabel"></h2>
     </header>
 
@@ -17,8 +17,8 @@
         <template x-for="hour in hours" :key="hour.hour">
             <div
                 :data-hour="hour.hour"
-                class="flex h-10 shrink-0 items-center border-b border-foreground/10 px-2"
-                :class="hour.hour === currentHour ? 'bg-background-300 font-medium' : 'text-foreground/70'"
+                class="flex h-10 shrink-0 items-center border-b calendar-hour-divider px-2"
+                :class="hour.hour === currentHour ? 'calendar-current font-medium' : 'text-foreground/70'"
                 :aria-current="hour.hour === currentHour ? 'time' : null"
             >
                 <span x-text="hour.label"></span>
@@ -33,10 +33,10 @@
             role="grid"
             aria-labelledby="calendar-month"
         >
-            <div class="grid h-8 grid-cols-7 border-t border-foreground/30" role="row">
+            <div class="grid h-8 grid-cols-7 border-t calendar-border" role="row">
                 <template x-for="weekday in weekdays" :key="weekday">
                     <div
-                        class="last:border-r-0 flex items-center justify-center border-b border-r border-foreground/30 text-sm font-medium"
+                        class="last:border-r-0 flex items-center justify-center border-b border-r calendar-border text-sm font-medium"
                         role="columnheader"
                         x-text="weekday"
                     ></div>
@@ -51,12 +51,12 @@
                 >
                     <template x-for="day in week" :key="day.key">
                         <div
-                            class="last:border-r-0 flex items-center justify-center border-b border-r border-foreground/30"
+                            class="last:border-r-0 flex items-center justify-center border-b border-r calendar-border"
                             role="gridcell"
                             :aria-current="day.isToday ? 'date' : null"
                             :class="{
                                 'border-b-0': weekIndex === weeks.length - 1,
-                                'bg-background-300': day.isToday,
+                                'calendar-current': day.isToday,
                                 'calendar-weekend': day.isWeekend && !day.isToday
                             }"
                         >
