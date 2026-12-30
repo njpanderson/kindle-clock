@@ -59,185 +59,183 @@
                     </button>
 
                     <section class="max-h-[calc(100vh-2rem)] overflow-auto rounded-xl border border-foreground bg-background p-5 text-foreground shadow-xl">
-                        <h2 id="screen-debug-title" class="mb-4 pr-10 text-2xl font-medium">Debug</h2>
+                        <div class="mb-4 flex border-b border-foreground/30" role="tablist" aria-label="Debug information">
+                            <button
+                                type="button"
+                                role="tab"
+                                id="screen-debug-tab-screen"
+                                aria-controls="screen-debug-panel-screen"
+                                :aria-selected="screenDebugTab === 'screen'"
+                                :class="{
+                                    'border-b-2 border-foreground bg-foreground text-background font-medium': screenDebugTab === 'screen',
+                                    'border-b-2 border-transparent bg-background text-foreground': screenDebugTab !== 'screen'
+                                }"
+                                class="px-4 py-2"
+                                @click="selectScreenDebugTab('screen')"
+                            >
+                                Screen
+                            </button>
+                            <button
+                                type="button"
+                                role="tab"
+                                id="screen-debug-tab-connectivity"
+                                aria-controls="screen-debug-panel-connectivity"
+                                :aria-selected="screenDebugTab === 'connectivity'"
+                                :class="{
+                                    'border-b-2 border-foreground bg-foreground text-background font-medium': screenDebugTab === 'connectivity',
+                                    'border-b-2 border-transparent bg-background text-foreground': screenDebugTab !== 'connectivity'
+                                }"
+                                class="px-4 py-2"
+                                @click="selectScreenDebugTab('connectivity')"
+                            >
+                                Connectivity
+                            </button>
+                            <button
+                                type="button"
+                                role="tab"
+                                id="screen-debug-tab-palette"
+                                aria-controls="screen-debug-panel-palette"
+                                :aria-selected="screenDebugTab === 'palette'"
+                                :class="{
+                                    'border-b-2 border-foreground bg-foreground text-background font-medium': screenDebugTab === 'palette',
+                                    'border-b-2 border-transparent bg-background text-foreground': screenDebugTab !== 'palette'
+                                }"
+                                class="px-4 py-2"
+                                @click="selectScreenDebugTab('palette')"
+                            >
+                                Palette
+                            </button>
+                        </div>
 
-                    <div class="mb-4 flex border-b border-foreground/30" role="tablist" aria-label="Debug information">
-                        <button
-                            type="button"
-                            role="tab"
-                            id="screen-debug-tab-screen"
-                            aria-controls="screen-debug-panel-screen"
-                            :aria-selected="screenDebugTab === 'screen'"
-                            :class="{
-                                'border-b-2 border-foreground bg-foreground text-background font-medium': screenDebugTab === 'screen',
-                                'border-b-2 border-transparent bg-background text-foreground': screenDebugTab !== 'screen'
-                            }"
-                            class="px-4 py-2"
-                            @click="selectScreenDebugTab('screen')"
+                        <div
+                            x-show="screenDebugTab === 'screen'"
+                            id="screen-debug-panel-screen"
+                            role="tabpanel"
+                            aria-labelledby="screen-debug-tab-screen"
                         >
-                            Screen
-                        </button>
-                        <button
-                            type="button"
-                            role="tab"
-                            id="screen-debug-tab-connectivity"
-                            aria-controls="screen-debug-panel-connectivity"
-                            :aria-selected="screenDebugTab === 'connectivity'"
-                            :class="{
-                                'border-b-2 border-foreground bg-foreground text-background font-medium': screenDebugTab === 'connectivity',
-                                'border-b-2 border-transparent bg-background text-foreground': screenDebugTab !== 'connectivity'
-                            }"
-                            class="px-4 py-2"
-                            @click="selectScreenDebugTab('connectivity')"
-                        >
-                            Connectivity
-                        </button>
-                        <button
-                            type="button"
-                            role="tab"
-                            id="screen-debug-tab-palette"
-                            aria-controls="screen-debug-panel-palette"
-                            :aria-selected="screenDebugTab === 'palette'"
-                            :class="{
-                                'border-b-2 border-foreground bg-foreground text-background font-medium': screenDebugTab === 'palette',
-                                'border-b-2 border-transparent bg-background text-foreground': screenDebugTab !== 'palette'
-                            }"
-                            class="px-4 py-2"
-                            @click="selectScreenDebugTab('palette')"
-                        >
-                            Palette
-                        </button>
-                    </div>
+                            <p class="mb-3">
+                                Dimensions are in CSS pixels unless noted. Device-pixel size is an estimate.
+                            </p>
 
-                    <div
-                        x-show="screenDebugTab === 'screen'"
-                        id="screen-debug-panel-screen"
-                        role="tabpanel"
-                        aria-labelledby="screen-debug-tab-screen"
-                    >
-                        <p class="mb-3">
-                            Dimensions are in CSS pixels unless noted. Device-pixel size is an estimate.
-                        </p>
-
-                        <dl class="space-y-2">
-                            <template x-for="item in screenDebugData" :key="item.label">
-                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
-                                    <dt class="pr-3 font-medium" x-text="item.label"></dt>
-                                    <dd class="break-words text-right" x-text="item.value"></dd>
-                                </div>
-                            </template>
-                        </dl>
-                    </div>
-
-                    <div
-                        x-show="screenDebugTab === 'palette'"
-                        id="screen-debug-panel-palette"
-                        role="tabpanel"
-                        aria-labelledby="screen-debug-tab-palette"
-                    >
-                        <p class="mb-3">CSS color variables in light and dark themes.</p>
-
-                        <dl>
-                            <div class="mb-1 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] text-sm font-medium">
-                                <dt>Variable</dt>
-                                <dd class="text-center">Light</dd>
-                                <dd class="text-center">Dark</dd>
-                            </div>
-                            <template x-for="item in screenDebugColors" :key="item.variable">
-                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] items-center border-b border-foreground/20 py-1">
-                                    <dt class="break-words pr-1 text-sm font-medium" x-text="item.variable"></dt>
-                                    <dd class="flex min-w-0 items-center justify-center">
-                                        <span
-                                            class="mr-1 size-7 shrink-0 border border-foreground/30"
-                                            :style="`background-color: ${item.light}`"
-                                            aria-hidden="true"
-                                        ></span>
-                                        <span class="truncate text-xs" x-text="item.light"></span>
-                                    </dd>
-                                    <dd class="flex min-w-0 items-center justify-center">
-                                        <span
-                                            class="mr-1 size-7 shrink-0 border border-foreground/30"
-                                            :style="`background-color: ${item.dark}`"
-                                            aria-hidden="true"
-                                        ></span>
-                                        <span class="truncate text-xs" x-text="item.dark"></span>
-                                    </dd>
-                                </div>
-                            </template>
-                        </dl>
-
-                        <div class="mt-4 p-2" style="background-color: rgb(128, 128, 128)">
-                            <h3 class="mb-1 font-medium">16-level grayscale test</h3>
-                            <p class="mb-2 text-xs">Fixed RGB swatches on a neutral gray backing.</p>
-                            <div class="grid grid-cols-8">
-                                <template x-for="item in screenDebugGrayLevels" :key="item.level">
-                                    <div class="p-1 text-center" :title="`${item.level}: ${item.hex}`">
-                                        <div
-                                            class="h-6"
-                                            :style="`background-color: ${item.color}`"
-                                            aria-hidden="true"
-                                        ></div>
-                                        <span class="block text-xs" x-text="item.level"></span>
-                                        <span class="block text-[10px] text-foreground/70" x-text="item.hex"></span>
+                            <dl class="space-y-2">
+                                <template x-for="item in screenDebugData" :key="item.label">
+                                    <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
+                                        <dt class="pr-3 font-medium" x-text="item.label"></dt>
+                                        <dd class="break-words text-right" x-text="item.value"></dd>
                                     </div>
                                 </template>
+                            </dl>
+                        </div>
+
+                        <div
+                            x-show="screenDebugTab === 'palette'"
+                            id="screen-debug-panel-palette"
+                            role="tabpanel"
+                            aria-labelledby="screen-debug-tab-palette"
+                        >
+                            <p class="mb-3">CSS color variables in light and dark themes.</p>
+
+                            <dl>
+                                <div class="mb-1 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] text-sm font-medium">
+                                    <dt>Variable</dt>
+                                    <dd class="text-center">Light</dd>
+                                    <dd class="text-center">Dark</dd>
+                                </div>
+                                <template x-for="item in screenDebugColors" :key="item.variable">
+                                    <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] items-center border-b border-foreground/20 py-1">
+                                        <dt class="break-words pr-1 text-sm font-medium" x-text="item.variable"></dt>
+                                        <dd class="flex min-w-0 items-center justify-center">
+                                            <span
+                                                class="mr-1 size-7 shrink-0 border border-foreground/30"
+                                                :style="`background-color: ${item.light}`"
+                                                aria-hidden="true"
+                                            ></span>
+                                            <span class="truncate text-xs" x-text="item.light"></span>
+                                        </dd>
+                                        <dd class="flex min-w-0 items-center justify-center">
+                                            <span
+                                                class="mr-1 size-7 shrink-0 border border-foreground/30"
+                                                :style="`background-color: ${item.dark}`"
+                                                aria-hidden="true"
+                                            ></span>
+                                            <span class="truncate text-xs" x-text="item.dark"></span>
+                                        </dd>
+                                    </div>
+                                </template>
+                            </dl>
+
+                            <div class="mt-4 p-2" style="background-color: rgb(128, 128, 128)">
+                                <h3 class="mb-1 font-medium">16-level grayscale test</h3>
+                                <p class="mb-2 text-xs">Fixed RGB swatches on a neutral gray backing.</p>
+                                <div class="grid grid-cols-8">
+                                    <template x-for="item in screenDebugGrayLevels" :key="item.level">
+                                        <div class="p-1 text-center" :title="`${item.level}: ${item.hex}`">
+                                            <div
+                                                class="h-6"
+                                                :style="`background-color: ${item.color}`"
+                                                aria-hidden="true"
+                                            ></div>
+                                            <span class="block text-xs" x-text="item.level"></span>
+                                            <span class="block text-[10px] text-foreground/70" x-text="item.hex"></span>
+                                        </div>
+                                    </template>
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    <div
-                        x-show="screenDebugTab === 'connectivity'"
-                        id="screen-debug-panel-connectivity"
-                        role="tabpanel"
-                        aria-labelledby="screen-debug-tab-connectivity"
-                    >
-                        <p class="mb-3">
-                            Requests go to the app backend, which checks the Kindle over SSH. These checks only read device status.
-                        </p>
-
-                        <dl class="space-y-2">
-                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
-                                <dt class="pr-3 font-medium">Backend origin</dt>
-                                <dd class="break-words text-right" x-text="connectivity.backendOrigin"></dd>
-                            </div>
-                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
-                                <dt class="pr-3 font-medium">Browser network</dt>
-                                <dd class="text-right" x-text="connectivity.browserOnline === null ? 'Not checked' : (connectivity.browserOnline ? 'Online' : 'Offline')"></dd>
-                            </div>
-                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
-                                <dt class="pr-3 font-medium">Backend API</dt>
-                                <dd class="text-right" x-text="connectivity.backendStatus"></dd>
-                            </div>
-                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
-                                <dt class="pr-3 font-medium">Kindle connection</dt>
-                                <dd class="text-right" x-text="connectivity.kindleStatus"></dd>
-                            </div>
-                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
-                                <dt class="pr-3 font-medium">Kindle address</dt>
-                                <dd class="text-right" x-text="connectivity.kindleIp"></dd>
-                            </div>
-                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
-                                <dt class="pr-3 font-medium">Front light</dt>
-                                <dd class="break-words text-right" x-text="formatConnectivityCheck(connectivity.frontLight)"></dd>
-                            </div>
-                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
-                                <dt class="pr-3 font-medium">Ambient light</dt>
-                                <dd class="break-words text-right" x-text="formatConnectivityCheck(connectivity.ambientLight)"></dd>
-                            </div>
-                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
-                                <dt class="pr-3 font-medium">Last checked</dt>
-                                <dd class="text-right" x-text="connectivity.checkedAt || 'Not checked'"></dd>
-                            </div>
-                        </dl>
-
-                        <x-button
-                            class="mt-4"
-                            @click="checkConnectivity"
-                            ::disabled="connectivity.checking"
+                        <div
+                            x-show="screenDebugTab === 'connectivity'"
+                            id="screen-debug-panel-connectivity"
+                            role="tabpanel"
+                            aria-labelledby="screen-debug-tab-connectivity"
                         >
-                            <span x-text="connectivity.checking ? 'Checking...' : 'Check again'"></span>
-                        </x-button>
-                    </div>
+                            <p class="mb-3">
+                                Requests go to the app backend, which checks the Kindle over SSH. These checks only read device status.
+                            </p>
+
+                            <dl class="space-y-2">
+                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
+                                    <dt class="pr-3 font-medium">Backend origin</dt>
+                                    <dd class="break-words text-right" x-text="connectivity.backendOrigin"></dd>
+                                </div>
+                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
+                                    <dt class="pr-3 font-medium">Browser network</dt>
+                                    <dd class="text-right" x-text="connectivity.browserOnline === null ? 'Not checked' : (connectivity.browserOnline ? 'Online' : 'Offline')"></dd>
+                                </div>
+                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
+                                    <dt class="pr-3 font-medium">Backend API</dt>
+                                    <dd class="text-right" x-text="connectivity.backendStatus"></dd>
+                                </div>
+                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
+                                    <dt class="pr-3 font-medium">Kindle connection</dt>
+                                    <dd class="text-right" x-text="connectivity.kindleStatus"></dd>
+                                </div>
+                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
+                                    <dt class="pr-3 font-medium">Kindle address</dt>
+                                    <dd class="text-right" x-text="connectivity.kindleIp"></dd>
+                                </div>
+                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
+                                    <dt class="pr-3 font-medium">Front light</dt>
+                                    <dd class="break-words text-right" x-text="formatConnectivityCheck(connectivity.frontLight)"></dd>
+                                </div>
+                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
+                                    <dt class="pr-3 font-medium">Ambient light</dt>
+                                    <dd class="break-words text-right" x-text="formatConnectivityCheck(connectivity.ambientLight)"></dd>
+                                </div>
+                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] border-b border-foreground/20 pb-2">
+                                    <dt class="pr-3 font-medium">Last checked</dt>
+                                    <dd class="text-right" x-text="connectivity.checkedAt || 'Not checked'"></dd>
+                                </div>
+                            </dl>
+
+                            <x-button
+                                class="mt-4"
+                                @click="checkConnectivity"
+                                ::disabled="connectivity.checking"
+                            >
+                                <span x-text="connectivity.checking ? 'Checking...' : 'Check again'"></span>
+                            </x-button>
+                        </div>
                     </section>
                 </div>
             </div>
