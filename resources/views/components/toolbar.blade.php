@@ -43,7 +43,7 @@
                 step="1"
                 min="{{ config('kindle.brightness.min') }}"
                 max="{{ config('kindle.brightness.max') }}"
-                class="basis-full h-2 bg-foreground rounded-lg appearance-none cursor-pointer h-10 dark:bg-gray-700"
+                class="basis-full bg-foreground rounded-lg appearance-none cursor-pointer h-2 dark:bg-gray-200"
                 x-model="store.ui.fields.brightness"
                 @change.throttle.1000ms="brightness(parseInt(store.ui.fields.brightness, 10), true)"
             >
