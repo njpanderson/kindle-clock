@@ -1,4 +1,4 @@
-<div x-data="Weather(widgetSize)" class="flex h-full w-full min-w-0 flex-col items-center justify-center overflow-hidden">
+<div x-data="Weather(widgetSize)" class="flex h-full w-full min-w-0 flex-col items-center justify-center overflow-hidden rounded-lg border border-theme bg-eink-gray-200">
     <ul
         x-show="size !== 'small'"
         class="flex w-full items-start justify-center"
@@ -69,11 +69,11 @@
                 <span class="whitespace-nowrap text-lg font-medium" x-text="day.short_day_name"></span>
 
                 <span
-                    class="flex size-14 shrink-0 justify-center"
+                    class="flex size-20 shrink-0 justify-center"
                     x-html="day.day_icon"
                 ></span>
 
-                <span class="weather-temperature-split flex items-center rounded-full ring-1 ring-foreground text-sm">
+                <span class="weather-temperature-split flex items-center rounded-full ring-1 ring-foreground">
                     <span
                         class="min-w-[2rem] px-1 text-center text-foreground"
                         x-text="`${Math.round(day.temperature_2m_min)}°`"
@@ -85,12 +85,12 @@
                 </span>
 
                 <span
-                    class="mt-1 flex items-center text-sm"
+                    class="mt-1 flex items-center"
                     :class="{
                         'opacity-0': day.precipitation_probability == 0
                     }"
                 >
-                    <x-wi-showers class="size-5 shrink-0"/>
+                    <x-wi-showers class="size-6 shrink-0"/>
                     <span x-text="`${day.precipitation_probability}%`"></span>
                 </span>
             </li>

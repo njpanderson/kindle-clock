@@ -35,6 +35,15 @@
     background-color: var(--color-eink-gray-100);
 }
 
+.bg-eink-gray-200 {
+  background-color: var(--color-eink-gray-300); /* fallback */
+  background-image: repeating-conic-gradient(
+    var(--color-eink-gray-100) 0% 25%,
+    var(--color-eink-gray-300) 0% 50%
+  );
+  background-size: 2px 2px;
+}
+
 .bg-eink-gray-300 {
     background-color: var(--color-eink-gray-300);
 }
@@ -53,6 +62,10 @@
 
 .bg-eink-gray-900 {
     background-color: var(--color-eink-gray-900);
+}
+
+.border-theme {
+    border-color: var(--theme-border);
 }
 
 .scrollbar-hidden {

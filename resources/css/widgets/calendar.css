@@ -1,7 +1,3 @@
-.calendar-border {
-    border-color: var(--theme-border);
-}
-
 .calendar-hour-divider {
     border-color: var(--theme-subtle-border);
 }

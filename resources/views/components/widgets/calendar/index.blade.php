@@ -1,10 +1,10 @@
 <div
     x-data="Calendar(widgetSize)"
-    class="flex h-full min-h-0 w-full flex-col overflow-hidden rounded-lg border calendar-border"
+    class="flex h-full min-h-0 w-full flex-col overflow-hidden rounded-lg border border-theme"
 >
     <header
         x-show="size !== 'small'"
-        class="relative flex h-10 shrink-0 items-center justify-center border-b calendar-border calendar-header"
+        class="relative flex h-10 shrink-0 items-center justify-center border-b border-theme calendar-header"
     >
         <button
             type="button"
@@ -41,7 +41,7 @@
 
     <header
         x-show="size === 'small'"
-        class="flex h-10 shrink-0 items-center justify-center border-b calendar-border calendar-header"
+        class="flex h-10 shrink-0 items-center justify-center border-b border-theme calendar-header"
     >
         <h2 class="text-lg font-medium">Next 7 days</h2>
     </header>
@@ -83,15 +83,15 @@
     >
         <div
             x-ref="calendarGrid"
-            class="flex w-full flex-col divide-y calendar-border"
+            class="flex w-full flex-col divide-y border-theme"
             :class="{ 'h-full': size === 'medium' }"
             role="grid"
             aria-labelledby="calendar-month"
         >
-            <div class="grid h-8 shrink-0 grid-cols-7 border-t calendar-border" role="row">
+            <div class="grid h-8 shrink-0 grid-cols-7 border-t border-theme" role="row">
                 <template x-for="(weekday, index) in weekdays" :key="weekday">
                     <div
-                        class="last:border-r-0 flex items-center justify-center border-r calendar-border font-medium"
+                        class="last:border-r-0 flex items-center justify-center border-r border-theme font-medium"
                         role="columnheader"
                         :class="{ 'calendar-weekend': index >= 5 }"
                         x-text="weekday"
@@ -109,7 +109,7 @@
                     <template x-for="day in week" :key="day.key">
                         <button
                             type="button"
-                            class="last:border-r-0 flex h-full w-full flex-col items-center justify-center border-r calendar-border bg-transparent"
+                            class="last:border-r-0 flex h-full w-full flex-col items-center justify-center border-r border-theme bg-transparent"
                             role="gridcell"
                             :aria-current="day.isToday ? 'date' : null"
                             :aria-selected="day.key === selectedDateKey"
@@ -154,7 +154,7 @@
     >
         <template x-for="day in weekViewDays" :key="day.key">
             <div
-                class="flex min-w-0 flex-col items-center justify-center gap-1 border-r calendar-border px-1 last:border-r-0"
+                class="flex min-w-0 flex-col items-center justify-center gap-1 border-r border-theme px-1 last:border-r-0"
                 role="listitem"
                 :class="{ 'calendar-current font-medium': day.isToday }"
             >
