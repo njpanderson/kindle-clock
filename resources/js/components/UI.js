@@ -218,6 +218,7 @@ export default (lat, lng) => ({
         });
 
         const now = dayjs();
+        const lastReset = dayjs(this.store.tick.lastReset);
 
         // Reloading will reset the tick and help prevent memory leaks
         // Check if a new day has dawned since the last reset
@@ -225,7 +226,7 @@ export default (lat, lng) => ({
             || this.widgetPickerOpen
             || this.store.toolbar.open;
 
-        if (now.diff(this.store.tick.lastReset, 'day') >= 1 && !overlayOpen) {
+        if (!now.isSame(lastReset, 'day') && !overlayOpen) {
             this.store.tick.lastReset = now;
 
             // Reload after a short delay just to ensure localstorage is set

@@ -12,7 +12,9 @@
         >
             <x-heroicon-m-chevron-left class="size-5"/>
         </button>
+
         <h2 id="calendar-month" class="w-full truncate px-20 text-center text-xl font-medium" x-text="calendarTitle"></h2>
+
         <button
             type="button"
             class="absolute right-10 top-1 flex size-8 items-center justify-center rounded bg-transparent text-foreground"
@@ -22,6 +24,7 @@
         >
             <x-heroicon-m-chevron-right class="size-5"/>
         </button>
+
         <button
             type="button"
             class="absolute right-1 top-1 flex size-8 items-center justify-center rounded bg-transparent text-foreground"
@@ -48,13 +51,14 @@
 
                 <template x-for="(event, index) in dayEvents" :key="`${event.start}-${event.calendar}-${index}`">
                     <article class="border-b calendar-hour-divider py-1">
-                        <p class="text-xs font-medium text-foreground-muted" x-text="formatEventTime(event)"></p>
-                        <p class="text-base" x-text="event.summary"></p>
-                        <p class="text-xs text-foreground-muted" x-text="event.calendar"></p>
+                        <p class="font-medium text-foreground-muted" x-text="formatEventTime(event)"></p>
+                        <p class="text-lg" x-text="event.summary"></p>
+                        <p class="text-foreground-muted" x-text="event.calendar"></p>
                     </article>
                 </template>
             </div>
         </div>
+
         <div
             x-show="eventListHasMoreBelow"
             class="calendar-events-fade pointer-events-none absolute inset-x-0 bottom-0 h-5"
@@ -72,7 +76,7 @@
             <div class="grid h-8 grid-cols-7 border-t calendar-border" role="row">
                 <template x-for="(weekday, index) in weekdays" :key="weekday">
                     <div
-                        class="last:border-r-0 flex items-center justify-center border-r calendar-border text-sm font-medium"
+                        class="last:border-r-0 flex items-center justify-center border-r calendar-border font-medium"
                         role="columnheader"
                         :class="{ 'calendar-weekend': index >= 5 }"
                         x-text="weekday"
