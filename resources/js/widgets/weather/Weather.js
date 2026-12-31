@@ -5,7 +5,9 @@ import eventBus from '@lib/event-bus';
 import debug from '@lib/debug';
 import { canRunOnTick } from '../../lib/utils';
 
-export default () => ({
+export default (size = 'large') => ({
+    size,
+
     lastRunHour: null,
 
     init() {

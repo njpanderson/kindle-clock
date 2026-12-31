@@ -27,7 +27,10 @@ export default () => ({
     },
 
     widgets: {
-        slots: Alpine.$persist(['artwork', 'weather']).as('store.widgets.slots')
+        layout: Alpine.$persist([
+            [{ id: 'artwork', size: 3 }],
+            [{ id: 'weather', size: 3 }]
+        ]).as('store.widgets.slots')
     },
 
     toolbar: {

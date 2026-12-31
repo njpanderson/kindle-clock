@@ -1,4 +1,6 @@
 <div
+    x-data="{ size: widgetSize }"
+    :data-size="size"
     class="flex h-full items-center justify-center"
 >
     <div class="grid grid-rows-[1fr_max-content] w-full h-full">
@@ -8,7 +10,10 @@
         ></span>
 
         @if ($potd['title'] || $potd['artist'] || $potd['year'])
-            <p class="mt-2 leading-5">
+            <p
+                class="mt-2 leading-5"
+                :class="{ 'text-sm leading-4': size === 'medium', 'text-xs leading-3': size === 'small' }"
+            >
                 @if ($potd['title'])
                     <b>{{ $potd['title'] }}</b>
                 @endif

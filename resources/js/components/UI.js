@@ -82,7 +82,7 @@ export default (lat, lng) => ({
         debug.log('UI init');
 
         this.store = Alpine.store('state');
-        this.normalizeWidgetSlots();
+        this.normalizeWidgetLayout();
 
         const parentDocument = window.parent.document;
 
@@ -334,39 +334,170 @@ export default (lat, lng) => ({
         this.widgetPickerOpen = false;
     },
 
-    normalizeWidgetSlots() {
-        const availableIds = this.availableWidgets.map((widget) => widget.id);
-        const savedSlots = this.store.widgets.slots;
-        const slots = [0, 1].map((index) => {
-            const widgetId = Array.isArray(savedSlots) ? savedSlots[index] : null;
-            return availableIds.includes(widgetId) ? widgetId : null;
-        });
-
-        if (slots[0] && slots[0] === slots[1]) {
-            slots[1] = null;
-        }
-
-        this.store.widgets.slots = slots;
+    get widgetSizeOptions() {
+        return [
+            { value: 1, label: 'Small' },
+            { value: 2, label: 'Medium' },
+            { value: 3, label: 'Large' }
+        ];
     },
 
-    assignWidgetToSlot(slotIndex, widgetId) {
-        if (
-            (slotIndex !== 0 && slotIndex !== 1) ||
-            !this.availableWidgets.some((widget) => widget.id === widgetId)
-        ) {
-            console.error('Cannot assign an unavailable widget to this slot', { slotIndex, widgetId });
+    normalizeWidgetLayout() {
+        const savedLayout = this.store.widgets.layout;
+        const isLegacyLayout = Array.isArray(savedLayout)
+            && savedLayout.length === 2
+            && savedLayout.every((widgetId) => widgetId === null || typeof widgetId === 'string');
+        const columns = isLegacyLayout
+            ? savedLayout.map((widgetId) => widgetId ? [{ id: widgetId, size: 3 }] : [])
+            : savedLayout;
+        const availableIds = new Set(this.availableWidgets.map((widget) => widget.id));
+        const assignedIds = new Set();
+
+        if (!Array.isArray(columns)) {
+            console.warn('Discarding invalid saved widget layout.', savedLayout);
+            this.store.widgets.layout = [[], []];
             return;
         }
 
-        const slots = [...this.store.widgets.slots];
-        const otherSlot = slotIndex === 0 ? 1 : 0;
+        const layout = [0, 1].map((columnIndex) => {
+            const savedColumn = columns[columnIndex];
 
-        if (slots[otherSlot] === widgetId) {
-            slots[otherSlot] = null;
+            if (!Array.isArray(savedColumn)) {
+                if (savedColumn !== undefined) {
+                    console.warn('Discarding invalid saved widget column.', { columnIndex, savedColumn });
+                }
+
+                return [];
+            }
+
+            let usedSize = 0;
+
+            return savedColumn.filter((placement) => {
+                const validPlacement = placement
+                    && typeof placement === 'object'
+                    && typeof placement.id === 'string'
+                    && Number.isInteger(placement.size)
+                    && placement.size >= 1
+                    && placement.size <= 3
+                    && availableIds.has(placement.id)
+                    && !assignedIds.has(placement.id)
+                    && usedSize + placement.size <= 3;
+
+                if (!validPlacement) {
+                    console.warn('Discarding invalid saved widget placement.', placement);
+                    return false;
+                }
+
+                assignedIds.add(placement.id);
+                usedSize += placement.size;
+                return true;
+            }).map(({ id, size }) => ({ id, size }));
+        });
+
+        this.store.widgets.layout = layout;
+    },
+
+    widgetSizeName(size) {
+        return ({ 1: 'small', 2: 'medium', 3: 'large' })[size] || 'large';
+    },
+
+    widgetSizeLabel(size) {
+        return this.widgetSizeOptions.find((option) => option.value === size)?.label || 'Unknown size';
+    },
+
+    columnSizeUsed(columnIndex) {
+        const column = this.store.widgets.layout[columnIndex];
+        return Array.isArray(column)
+            ? column.reduce((total, placement) => total + placement.size, 0)
+            : 0;
+    },
+
+    widgetsForColumn(columnIndex) {
+        const assignedInColumn = new Set(
+            (this.store.widgets.layout[columnIndex] || []).map((placement) => placement.id)
+        );
+
+        return this.availableWidgets.filter((widget) => !assignedInColumn.has(widget.id));
+    },
+
+    isWidgetInOtherColumn(widgetId, columnIndex) {
+        return this.store.widgets.layout.some((column, index) => (
+            index !== columnIndex && column.some((placement) => placement.id === widgetId)
+        ));
+    },
+
+    canPlaceWidget(columnIndex, widgetId, size) {
+        if (
+            (columnIndex !== 0 && columnIndex !== 1)
+            || !Number.isInteger(size)
+            || size < 1
+            || size > 3
+            || !this.availableWidgets.some((widget) => widget.id === widgetId)
+        ) {
+            return false;
         }
 
-        slots[slotIndex] = widgetId;
-        this.store.widgets.slots = slots;
+        const existing = this.store.widgets.layout[columnIndex]
+            .find((placement) => placement.id === widgetId);
+
+        return this.columnSizeUsed(columnIndex) - (existing?.size || 0) + size <= 3;
+    },
+
+    placeWidget(columnIndex, widgetId, size) {
+        if (
+            (columnIndex !== 0 && columnIndex !== 1)
+            || !Number.isInteger(size)
+            || size < 1
+            || size > 3
+            || !this.availableWidgets.some((widget) => widget.id === widgetId)
+        ) {
+            console.error('Cannot place an unavailable widget or invalid size.', { columnIndex, widgetId, size });
+            return;
+        }
+
+        const layout = this.store.widgets.layout.map((column) => (
+            column.filter((placement) => placement.id !== widgetId)
+        ));
+
+        if (this.columnSizeUsedAfterRemoval(layout, columnIndex) + size > 3) {
+            console.warn('Widget placement exceeds the column size limit.', { columnIndex, widgetId, size });
+            return;
+        }
+
+        layout[columnIndex] = [...layout[columnIndex], { id: widgetId, size }];
+        this.store.widgets.layout = layout;
+    },
+
+    resizeWidget(columnIndex, widgetId, size) {
+        if (!this.canPlaceWidget(columnIndex, widgetId, size)) {
+            console.warn('Widget resize exceeds the column size limit.', { columnIndex, widgetId, size });
+            return;
+        }
+
+        this.store.widgets.layout = this.store.widgets.layout.map((column, index) => (
+            index === columnIndex
+                ? column.map((placement) => (
+                    placement.id === widgetId ? { ...placement, size } : placement
+                ))
+                : column
+        ));
+    },
+
+    columnSizeUsedAfterRemoval(layout, columnIndex) {
+        return layout[columnIndex].reduce((total, placement) => total + placement.size, 0);
+    },
+
+    removeWidgetFromColumn(columnIndex, widgetId) {
+        if (columnIndex !== 0 && columnIndex !== 1) {
+            console.error('Cannot remove a widget from an invalid column.', { columnIndex, widgetId });
+            return;
+        }
+
+        this.store.widgets.layout = this.store.widgets.layout.map((column, index) => (
+            index === columnIndex
+                ? column.filter((placement) => placement.id !== widgetId)
+                : column
+        ));
     },
 
     widgetLabel(widgetId) {

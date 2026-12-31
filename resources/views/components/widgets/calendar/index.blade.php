@@ -1,8 +1,11 @@
 <div
-    x-data="Calendar"
+    x-data="Calendar(widgetSize)"
     class="flex h-full min-h-0 w-full flex-col overflow-hidden rounded-lg border calendar-border"
 >
-    <header class="relative flex h-10 shrink-0 items-center justify-center border-b calendar-border calendar-header">
+    <header
+        x-show="size !== 'small'"
+        class="relative flex h-10 shrink-0 items-center justify-center border-b calendar-border calendar-header"
+    >
         <button
             type="button"
             class="absolute left-1 top-1 flex size-8 items-center justify-center rounded bg-transparent text-foreground"
@@ -36,7 +39,14 @@
         </button>
     </header>
 
-    <div class="relative min-h-0 flex-1">
+    <header
+        x-show="size === 'small'"
+        class="flex h-10 shrink-0 items-center justify-center border-b calendar-border calendar-header"
+    >
+        <h2 class="text-lg font-medium">Next 7 days</h2>
+    </header>
+
+    <div x-show="size === 'large'" class="relative min-h-0 flex-1">
         <div
             x-ref="eventsList"
             class="scrollbar-hidden h-full overflow-y-auto px-2"
@@ -66,14 +76,19 @@
         ></div>
     </div>
 
-    <section class="mt-2 shrink-0">
+    <section
+        x-show="size !== 'small'"
+        class="mt-2 min-h-0"
+        :class="size === 'medium' ? 'flex-1' : 'shrink-0'"
+    >
         <div
             x-ref="calendarGrid"
             class="flex w-full flex-col divide-y calendar-border"
+            :class="{ 'h-full': size === 'medium' }"
             role="grid"
             aria-labelledby="calendar-month"
         >
-            <div class="grid h-8 grid-cols-7 border-t calendar-border" role="row">
+            <div class="grid h-8 shrink-0 grid-cols-7 border-t calendar-border" role="row">
                 <template x-for="(weekday, index) in weekdays" :key="weekday">
                     <div
                         class="last:border-r-0 flex items-center justify-center border-r calendar-border font-medium"
@@ -88,7 +103,8 @@
                 <div
                     class="calendar-week-row grid grid-cols-7"
                     role="row"
-                    :style="`height: ${calendarCellSize}px`"
+                    :class="{ 'min-h-0 flex-1': size === 'medium' }"
+                    :style="size === 'medium' ? '' : `height: ${calendarCellSize}px`"
                 >
                     <template x-for="day in week" :key="day.key">
                         <button
@@ -128,5 +144,34 @@
                 </div>
             </template>
         </div>
+    </section>
+
+    <section
+        x-show="size === 'small'"
+        class="grid min-h-0 flex-1 grid-cols-7 overflow-hidden"
+        role="list"
+        aria-label="Upcoming week"
+    >
+        <template x-for="day in weekViewDays" :key="day.key">
+            <div
+                class="flex min-w-0 flex-col items-center justify-center gap-1 border-r calendar-border px-1 last:border-r-0"
+                role="listitem"
+                :class="{ 'calendar-current font-medium': day.isToday }"
+            >
+                <span class="text-sm" x-text="day.weekday"></span>
+                <span x-show="day.dateLabel" class="text-xs text-foreground-muted" x-text="day.dateLabel"></span>
+                <span class="flex max-w-full flex-wrap items-center justify-center" :aria-label="`${eventDots(day.key).length} calendar events`">
+                    <template x-for="(dot, index) in eventDots(day.key)" :key="`${day.key}-${index}`">
+                        <span
+                            class="mx-px block size-1.5 shrink-0 rounded-full"
+                            :class="dot === 'solid'
+                                ? 'bg-foreground'
+                                : 'border border-foreground bg-transparent'"
+                            aria-hidden="true"
+                        ></span>
+                    </template>
+                </span>
+            </div>
+        </template>
     </section>
 </div>

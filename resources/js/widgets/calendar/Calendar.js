@@ -1,16 +1,15 @@
 import dayjs from 'dayjs';
 import eventBus from '@lib/event-bus';
 
-export default () => ({
+export default (size = 'large') => ({
+    size,
     now: dayjs(),
     displayMonth: dayjs().startOf('month'),
     selectedDate: dayjs(),
     selectedDateKey: '',
     calendarTitle: '',
     eventMarkers: {},
-    eventMarkersMonth: null,
-    eventMarkersPromise: null,
-    eventMarkersLoaded: false,
+    eventMarkerPromises: {},
     dayEvents: [],
     eventsLoading: false,
     eventsError: false,
@@ -25,13 +24,33 @@ export default () => ({
             : this.selectedDate.format('ddd, MMM D');
     },
 
+    get weekViewDays() {
+        return Array.from({ length: 7 }, (_, index) => {
+            const date = this.now.add(index, 'day');
+
+            return {
+                key: date.format('YYYY-MM-DD'),
+                weekday: date.format('ddd'),
+                dateLabel: date.format('MMM D'),
+                isToday: index === 0
+            };
+        });
+    },
+
     init() {
         this.now = dayjs();
         this.displayMonth = this.now.startOf('month');
         this.selectedDate = this.now;
         this.selectedDateKey = this.now.format('YYYY-MM-DD');
         this.buildCalendar();
-        this.loadSelectedDayEvents(this.selectedDateKey);
+
+        if (this.size === 'large') {
+            this.loadSelectedDayEvents(this.selectedDateKey);
+        } else if (this.size === 'small') {
+            this.loadWeekMarkers();
+        } else {
+            this.fetchEventMarkers(this.displayMonth.format('YYYY-MM'));
+        }
 
         this.onClockTick = () => {
             const now = dayjs();
@@ -46,10 +65,20 @@ export default () => ({
                     this.selectedDate = now;
                     this.selectedDateKey = now.format('YYYY-MM-DD');
                     this.displayMonth = now.startOf('month');
-                    this.loadSelectedDayEvents(this.selectedDateKey);
+
+                    if (this.size === 'large') {
+                        this.loadSelectedDayEvents(this.selectedDateKey);
+                    } else if (this.size === 'medium') {
+                        this.fetchEventMarkers(this.displayMonth.format('YYYY-MM'));
+                    }
                 }
 
                 this.buildCalendar();
+                this.$nextTick(() => this.updateCalendarLayout());
+
+                if (this.size === 'small') {
+                    this.loadWeekMarkers();
+                }
             }
         };
         this.onWindowResize = () => {
@@ -71,17 +100,13 @@ export default () => ({
     },
 
     async fetchEventMarkers(month) {
-        if (this.eventMarkersMonth === month && this.eventMarkersPromise) {
-            return this.eventMarkersPromise;
-        }
-
-        if (this.eventMarkersMonth === month && this.eventMarkersLoaded) {
+        if (Object.prototype.hasOwnProperty.call(this.eventMarkers, month)) {
             return true;
         }
 
-        this.eventMarkersMonth = month;
-        this.eventMarkersLoaded = false;
-        this.eventMarkers = {};
+        if (this.eventMarkerPromises[month]) {
+            return this.eventMarkerPromises[month];
+        }
 
         const request = (async () => {
             try {
@@ -99,29 +124,27 @@ export default () => ({
                     throw new Error('Calendar event markers response was invalid.');
                 }
 
-                if (this.eventMarkersMonth === month) {
-                    this.eventMarkers = data.markers;
-                }
+                this.eventMarkers[month] = data.markers;
 
                 return true;
             } catch (error) {
-                if (this.eventMarkersMonth === month) {
-                    console.error('Unable to load calendar event markers.', error);
-                }
+                console.error('Unable to load calendar event markers.', error);
 
                 return false;
             }
         })();
-        this.eventMarkersPromise = request;
+        this.eventMarkerPromises[month] = request;
 
         const loaded = await request;
-
-        if (this.eventMarkersPromise === request) {
-            this.eventMarkersPromise = null;
-            this.eventMarkersLoaded = loaded;
-        }
-
+        delete this.eventMarkerPromises[month];
         return loaded;
+    },
+
+    async loadWeekMarkers() {
+        const months = [...new Set(this.weekViewDays.map((day) => day.key.slice(0, 7)))];
+        const results = await Promise.all(months.map((month) => this.fetchEventMarkers(month)));
+
+        return results.every(Boolean);
     },
 
     async loadSelectedDayEvents(day) {
@@ -182,17 +205,18 @@ export default () => ({
             return;
         }
 
-        const previousDisplayMonth = this.displayMonth;
         this.selectedDate = selectedDate;
         this.selectedDateKey = selectedDate.format('YYYY-MM-DD');
         this.displayMonth = selectedDate.startOf('month');
 
-        if (!this.displayMonth.isSame(previousDisplayMonth, 'month')) {
-            this.eventMarkersLoaded = false;
-        }
-
         this.buildCalendar();
-        this.loadSelectedDayEvents(this.selectedDateKey);
+        this.$nextTick(() => this.updateCalendarLayout());
+
+        if (this.size === 'large') {
+            this.loadSelectedDayEvents(this.selectedDateKey);
+        } else {
+            this.fetchEventMarkers(this.displayMonth.format('YYYY-MM'));
+        }
     },
 
     selectToday() {
@@ -240,7 +264,8 @@ export default () => ({
     },
 
     eventDots(dayKey) {
-        const marker = this.eventMarkers[dayKey];
+        const monthMarkers = this.eventMarkers[dayKey.slice(0, 7)];
+        const marker = monthMarkers ? monthMarkers[dayKey] : null;
 
         if (!marker) {
             return [];
@@ -300,13 +325,13 @@ export default () => ({
     updateCalendarLayout() {
         const calendarGrid = this.$refs.calendarGrid;
 
-        if (!calendarGrid) {
+        if (!calendarGrid || this.size === 'medium') {
             return;
         }
 
         const cellSize = Math.floor(calendarGrid.clientWidth / 7);
 
-        if (cellSize && cellSize !== this.calendarCellSize) {
+        if (cellSize > 0 && cellSize !== this.calendarCellSize) {
             this.calendarCellSize = cellSize;
         }
     }
