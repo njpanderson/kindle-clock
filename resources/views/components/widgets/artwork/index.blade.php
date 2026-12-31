@@ -6,7 +6,7 @@
     <div class="grid grid-rows-[1fr_max-content] w-full h-full">
         <span
             style="background-image: url('/images/{{ $potd['src'] }}')"
-            class="block w-full h-full rounded-lg overflow-hidden bg-cover bg-center"
+            class="block w-full h-full rounded-lg overflow-hidden bg-contain bg-no-repeat bg-eink-gray-300 bg-center"
         ></span>
 
         @if ($potd['title'] || $potd['artist'] || $potd['year'])

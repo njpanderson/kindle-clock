@@ -61,9 +61,9 @@
 
                 <template x-for="(event, index) in dayEvents" :key="`${event.start}-${event.calendar}-${index}`">
                     <article class="border-b calendar-hour-divider py-1">
-                        <p class="font-medium text-foreground-muted" x-text="formatEventTime(event)"></p>
-                        <p class="text-lg" x-text="event.summary"></p>
-                        <p class="text-foreground-muted" x-text="event.calendar"></p>
+                        <p class="font-medium text-foreground-muted leading-snug" x-text="formatEventTime(event)"></p>
+                        <p class="text-lg leading-snug" x-text="event.summary"></p>
+                        <p class="text-sm text-foreground-muted leading-0" x-text="event.calendar"></p>
                     </article>
                 </template>
             </div>
