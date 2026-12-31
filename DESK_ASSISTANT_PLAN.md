@@ -10,8 +10,8 @@ Rework the bedside clock into a desk-assistant dashboard while keeping the Kindl
 - [ui.blade.php](resources/views/ui.blade.php) owns the main layout and composes a system bar with left/right widget slots.
 - [UI.js](resources/js/components/UI.js) coordinates time ticks, sun/dark-mode behavior, brightness, toolbar actions, and device calls. Shared Alpine state and persisted widget slots are in [store.js](resources/js/store.js).
 - Artwork and Weather Blade components live in their own directories under `resources/views/components/widgets/`; Weather-specific Alpine logic lives in `resources/js/widgets/weather/`.
-- `Potd::getPotd()` selects and caches the compressed artwork image. The Weather component still displays the existing two-day forecast; the seven-day redesign is deferred.
-- [WeatherController.php](app/Http/Controllers/WeatherController.php) calls [WeatherService.php](app/Services/WeatherService.php), which requests three forecast days by default, maps WMO codes using [weathercodes.php](config/weathercodes.php), and derives a daily rain percentage.
+- `Potd::getPotd()` selects and caches the compressed artwork image. The Weather component displays two prominent days followed by three compact forecast columns.
+- [WeatherController.php](app/Http/Controllers/WeatherController.php) calls [WeatherService.php](app/Services/WeatherService.php), which requests five forecast days by default, maps WMO codes using [weathercodes.php](config/weathercodes.php), and derives a daily rain percentage.
 - Alpine's Persist plugin is already installed in [bootstrap.js](resources/js/bootstrap.js) and used in [store.js](resources/js/store.js) for `store.tick.lastReset` and widget slots; it stores values in browser localStorage.
 - [vite.config.js](vite.config.js) builds a legacy bundle targeting Chrome 64+, which includes Chromium 73.
 
@@ -19,7 +19,7 @@ Rework the bedside clock into a desk-assistant dashboard while keeping the Kindl
 
 - The system bar, left/right slots, picker, and `DISABLED_WIDGETS` configuration are implemented. Artwork, Weather, and Calendar are available; Calendar has square Monday-first date cells, weekend shading, a full-cell highlight for today, event dots beneath each date, and a selected-day event list above the grid.
 - A read-only iCloud CalDAV service fetches and caches each displayed month's events for 30 minutes. The month endpoint returns compact filled/continuation marker counts; a separate day endpoint returns full event summaries for the selected-day list.
-- Hello World and the seven-day Weather layout remain deferred. Kindle-device validation is still outstanding.
+- Hello World remains deferred. Kindle-device validation is still outstanding.
 
 ## Target experience
 
@@ -31,7 +31,7 @@ Rework the bedside clock into a desk-assistant dashboard while keeping the Kindl
    - Hello World test widget (minimal content for exercising an otherwise empty widget slot)
 3. There is no clock-only/full-page mode or control to switch to one.
 4. The system bar contains the current time and date, the current-day progress indicator, system information, and a rightmost trigger for the existing side menu.
-5. The weather widget has two prominent day summaries at the top, followed by five compact forecast columns. Together they cover seven consecutive days. Each day shows high/low, condition, and rain percentage.
+5. The weather widget has two prominent day summaries at the top, followed by three compact forecast columns. Together they cover five consecutive days. Each day shows high/low, condition, and rain percentage.
 6. No persistent controls or UI chrome should cover or reduce the widgets' usable area. Temporary UI may overlay widgets only as a dismissible popup.
 7. A separate system-bar button (Heroicon `heroicon-m-squares-plus`) opens a widget picker. It shows two large slot squares; each square offers the icons for registered widgets not listed in `DISABLED_WIDGETS`. Selecting a widget assigns it to that side. If it was in the other slot, it moves to the selected side and leaves the other slot blank.
 
@@ -72,15 +72,15 @@ Rework the bedside clock into a desk-assistant dashboard while keeping the Kindl
 
 ### 2. Expand the forecast data
 
-- Request seven daily entries from Open-Meteo through the existing weather endpoint.
+- Request five daily entries from Open-Meteo through the existing weather endpoint.
 - Preserve the existing response fields, WMO condition mapping, cache behavior, and derived rain-percentage semantics unless testing shows a necessary correction.
 - Handle short or incomplete responses without rendering empty/broken columns.
 
 ### 3. Redesign the weather widget
 
 - Retain entries 1–2 as the prominent upper two-day summaries; do not replace or remove them.
-- Add entries 3–7 as five compact columns below, each with day label, high/low, condition/icon, and rain percentage.
-- Keep the five-day summary in a bounded, non-scrolling area with `overflow-hidden`. If all five columns do not fit at the target viewport, reduce the number shown or adjust their sizing after on-device review rather than adding scrolling.
+- Add entries 3–5 as three compact columns below, each with a short weekday label, high/low, condition/icon, and rain percentage.
+- Keep the three-day summary in a bounded, non-scrolling area with `overflow-hidden`.
 - Keep layout, typography, and overflow readable at the Kindle's measured app viewport (about 840 × 632 CSS px at DPR 2) and in Chromium 73.
 
 ### 4. Integrate the calendar with iCloud
@@ -101,7 +101,7 @@ The local Calendar month-grid widget is implemented; this phase covers the later
 - Verify widgets named in `DISABLED_WIDGETS` are absent from the picker and are not initialized; switching selections releases widget resources and remounting reinitializes them.
 - Test Alpine Persist/localStorage on the Kindle's Chromium 73: change slots, reload, and confirm assignments restore. Check behavior for unavailable/invalid saved IDs.
 - Verify all existing toolbar/device interactions and NTP synchronization still work after the clock component is removed or repurposed.
-- Add focused coverage for seven-day forecast handling, the two-plus-five weather presentation, slot assignment rules, the minimal-content widget, and mocked CalDAV connectivity.
+- Add focused coverage for five-day forecast handling, the two-plus-three weather presentation, slot assignment rules, the minimal-content widget, and mocked CalDAV connectivity.
 - Inspect the result on the Kindle/e-ink display for Chromium 73 compatibility, legibility, and refresh behavior; tune the widget split and bar controls as needed.
 
 ## Decisions and constraints
@@ -110,6 +110,6 @@ The local Calendar month-grid widget is implemented; this phase covers the later
 - Keep exactly two widget slots. Weather, Artwork, and Calendar are available; the Hello World test widget remains planned. The default pair is Weather and Artwork.
 - Widget availability is controlled by the comma-separated `.env` setting `DISABLED_WIDGETS`; all registered widgets are available unless disabled, and disabled widgets are not loaded.
 - Use the existing Alpine Persist/localStorage integration for slot assignments, but verify it in Chromium 73 on the Kindle before relying on it.
-- The five compact columns refer to the five days after the two prominent days (seven days total).
+- The three compact columns refer to the three days after the two prominent days (five days total).
 - Remove the current evening/day transition that switches between clock-only and full layouts. Keep the solar calculations needed for light/dark mode, day progress, and ambient-light detection, plus existing Kindle light controls.
 - Confirm whether sunrise/sunset times should remain visible anywhere; they currently appear only in the clock-only view and are not part of the requested new bar.
