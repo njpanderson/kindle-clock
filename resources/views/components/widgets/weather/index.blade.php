@@ -66,7 +66,7 @@
     >
         <template x-for="day in store.weather.daily.slice(0, 3)" :key="day.time">
             <li class="flex min-w-0 flex-1 flex-col items-center px-0.5 pb-1">
-                <span class="whitespace-nowrap text-base font-medium" x-text="day.short_day_name"></span>
+                <span class="whitespace-nowrap text-lg font-medium" x-text="day.short_day_name"></span>
 
                 <span
                     class="flex size-14 shrink-0 justify-center"
@@ -84,7 +84,12 @@
                     ></span>
                 </span>
 
-                <span class="mt-1 flex items-center text-sm" x-show="day.precipitation_probability > 0">
+                <span
+                    class="mt-1 flex items-center text-sm"
+                    :class="{
+                        'opacity-0': day.precipitation_probability == 0
+                    }"
+                >
                     <x-wi-showers class="size-5 shrink-0"/>
                     <span x-text="`${day.precipitation_probability}%`"></span>
                 </span>

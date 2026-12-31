@@ -22,15 +22,18 @@
         <section class="max-h-[calc(100vh-2.5rem)] overflow-auto rounded-xl border border-foreground bg-background p-5 text-foreground">
             <h2 id="widget-picker-title" class="mb-4 pr-8 text-xl font-medium">Choose widgets</h2>
 
-            <div class="flex gap-4">
+            <div class="flex">
                 <template x-for="slotIndex in [0, 1]" :key="slotIndex">
                     <section
                         class="flex min-w-0 flex-1 flex-col rounded-xl border border-panel-border p-3"
+                        :class="{
+                            'ml-4': slotIndex > 0
+                        }"
                     >
-                        <h3 class="text-center text-lg font-medium" x-text="slotIndex === 0 ? 'Left column' : 'Right column'"></h3>
+                        {{-- <h3 class="text-center text-lg font-medium" x-text="slotIndex === 0 ? 'Left column' : 'Right column'"></h3>
                         <p class="mb-3 text-center text-sm text-foreground-muted">
                             <span x-text="columnSizeUsed(slotIndex)"></span>/3 height units used
-                        </p>
+                        </p> --}}
 
                         <div class="space-y-2">
                             <template x-for="placement in store.widgets.layout[slotIndex]" :key="placement.id">
