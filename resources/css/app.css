@@ -31,6 +31,30 @@
     --theme-weekend-background: var(--color-eink-gray-700);
 }
 
+.bg-eink-gray-100 {
+    background-color: var(--color-eink-gray-100);
+}
+
+.bg-eink-gray-300 {
+    background-color: var(--color-eink-gray-300);
+}
+
+.bg-eink-gray-400 {
+    background-color: var(--color-eink-gray-400);
+}
+
+.bg-eink-gray-500 {
+    background-color: var(--color-eink-gray-500);
+}
+
+.bg-eink-gray-700 {
+    background-color: var(--color-eink-gray-700);
+}
+
+.bg-eink-gray-900 {
+    background-color: var(--color-eink-gray-900);
+}
+
 .scrollbar-hidden {
     -ms-overflow-style: none;
     scrollbar-width: none;

@@ -39,8 +39,10 @@
             <x-system-bar/>
             <x-widget-manager :$potd/>
 
-            {{-- Toolbar --}}
+            {{-- Toolbar UI --}}
             <x-toolbar/>
+
+            {{-- Widget picker UI --}}
             <x-widget-picker/>
 
             <div
@@ -229,7 +231,7 @@
                 </div>
             </div>
 
-            {{-- refresh layer, nothing to see here --}}
+            {{-- refresh layer, appears when needed in order to refresh the e-ink display --}}
             <div
                 class="absolute bg-foreground left-0 top-0 bottom-0 right-0 z-50"
                 :class="{
