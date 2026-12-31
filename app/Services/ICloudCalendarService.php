@@ -112,6 +112,7 @@ class ICloudCalendarService
                 $this->calendarQuery($start, $end),
                 '1'
             );
+
             $xpath = $this->xpath($xml);
             $calendarDataNodes = $xpath->query('//c:calendar-data');
 
@@ -135,6 +136,8 @@ class ICloudCalendarService
     private function discoverCalendars(): array
     {
         $rootUrl = config('services.icloud.caldav_url');
+        $excludedCalendars = config('calendar.excluded');
+
         $principalXml = $this->request(
             'PROPFIND',
             $rootUrl,
@@ -149,6 +152,7 @@ class ICloudCalendarService
                 XML,
             '0'
         );
+
         $principalXPath = $this->xpath($principalXml);
         $principalHref = $this->firstText(
             $principalXPath,
@@ -195,6 +199,7 @@ class ICloudCalendarService
                 XML,
             '1'
         );
+
         $calendarsXPath = $this->xpath($calendarsXml);
         $responses = $calendarsXPath->query('//d:response');
 
@@ -221,10 +226,12 @@ class ICloudCalendarService
                 $response
             );
 
-            $calendars[] = [
-                'name' => $name ?? 'Calendar',
-                'url' => $this->resolveHref($href, $homeUrl),
-            ];
+            if (!in_array($name, $excludedCalendars)) {
+                $calendars[] = [
+                    'name' => $name ?? 'Calendar',
+                    'url' => $this->resolveHref($href, $homeUrl),
+                ];
+            }
         }
 
         return $calendars;
